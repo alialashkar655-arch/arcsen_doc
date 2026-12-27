@@ -1,0 +1,61 @@
+Team brief: Banking – retail bank
+Dec 7, 2026 · @Andrew · updated Dec 9, 2026
+Your team builds a SitecoreAI website for a bank's personal and small-business products. The team
+invents the brand name. The site's job is to help visitors pick a product and apply or request a call back.
+Every product page carries a legal-disclaimer component.
+Pages and components
+# Page Key components
+1 Home Hero (personalized), product-category tiles (cards,
+loans, accounts, business), rates strip, app-download
+banner, tips teaser
+2 Cards Card listing with filters (credit, debit, prepaid), compareup-to-3 component (optional)
+3 Card detail Card image, benefits list, fees-and-limits table, eligibility
+checklist, legal disclaimer, Apply CTA
+4 Loans Loan listing (personal, car, home, SME) with key-rate
+badges
+5 Loan detail Loan calculator (amount, term, monthly payment;
+signature challenge), required-documents list, legal
+disclaimer, related loans
+6 Apply / call back Application or call-back form (product, name, phone,
+city, best time to call), consent checkbox, goal tracking
+7 Money tips Article cards, category filter (saving, budgeting, fraud
+awareness)
+8 Article detail Rich text, related products box, related articles
+9 Branch and ATM finder Search by city or area, result cards with hours and
+services, map (optional)
+10 Help and FAQ FAQ accordion by category (cards, loans, accounts,
+security), fraud-awareness alert block, hotline call-toaction, FAQ structured data
+Languages
+English and Arabic (right-to-left). Bonus: French.
+
+User types and personalization rules
+User type SitecoreAI condition What changes
+First-time visitor (default) No rule Generic hero: "Banking that fits your
+life"
+Student UTM campaign is "university"
+(from a campus ad) or visited
+the student-account page
+Hero shows the student account and
+youth prepaid card
+Business owner Visited the SME loan page or
+a business-banking page
+Home tiles lead with SME loans and
+business accounts
+Serious borrower Visited a loan detail page,
+and number of page views is
+3 or more
+A "Talk to a loan advisor" call-back
+banner appears on loan pages
+Egyptian abroad Country is not Egypt Hero promotes remittance services
+and USD savings accounts
+Your signature challenge: Loan calculator
+On loan detail pages, visitors enter an amount and a term and see the monthly payment, calculated from
+the rate and limits that authors manage per loan product in SitecoreAI, so marketing can change a rate
+without a developer. Every product page also carries the legal-disclaimer component. Optional extras,
+which earn no points: compare up to 3 cards, a map on the branch finder.
+What your shared card shows
+Product: card or loan image, name, key rate or benefit.
+Your industry webhook (webhook 2, required)
+When a Product item is saved, write an audit-log entry: who changed which product, and when.
+Fictional brand
+Your footer says the brand is fictional and built for training. Add "Not a financial offer".

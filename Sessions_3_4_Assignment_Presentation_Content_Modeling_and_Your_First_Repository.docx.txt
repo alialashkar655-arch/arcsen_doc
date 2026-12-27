@@ -1,0 +1,518 @@
+# Sessions 3–4 Assignment: Presentation, Content Modeling and Your First Repository
+
+Nov 27, 2026 · @Omnia
+
+Do every part yourself in the **academy-dev** environment and in your own GitHub repository, and finish **before Session 5 (Friday 4 December)**. This one assignment covers both Session 3 (insert options, components, datasources, the layout JSON) and Session 4 (content modeling in depth, serialization, Git).
+
+**No lab in Sessions 3 and 4: this assignment is self-guided.** Every click, path and command you need is written here. Before each part, read the slides it points to in the **Session 3** and **Session 4** interactive slide files (student editions, shared in the class chat). The lab slides at the end of those files walk through the same steps with Copy buttons.
+
+**Tips **
+
+- **Do Part 6.1 (installing the tools) on day 1,** even before Part 1. Installation problems take the longest to fix, and you want them found early, not the night before Session 5.
+
+- **Help:** post the exact error and a screenshot in the class chat. The instructors will run an online help session during the week, mainly for Part 6; times are posted in the chat.
+
+|  |  |
+| --- | --- |
+| **You start from** | Your Session 2 assignment: your collection <name>, site falcon-<name> in English and Arabic, the Destination template and its items |
+| **You finish with** | A complete Falcon Air content model, your own Hero rendering, pages built from components, everything published, and your templates, renderings and content in Git with an open pull request |
+| **Where** | Sitecore: academy-dev · Git: arcsen-academy/falcon-<name> |
+| **Time needed** | About 8–10 hours, spread over the week (more if this is your first time installing .NET and the Sitecore CLI) |
+
+**Rules**
+
+- Replace mona in every path and example with your own name.
+
+- Only create or change items under your own name: your collection, /sitecore/templates/Project/<name>, /sitecore/templates/Branches/Project/<name> and your media folder. Never touch another student's items.
+
+- Take the screenshots listed in each part as you go; you need them for the pull request.
+
+**What you will have at the end**
+
+/sitecore/templates/Project/mona
+  _Seo · Region · Region Folder · Airport · Airport Folder
+  Destination · Destination Folder · Offer · Offer Folder
+  Hero · Hero Parameters
+/sitecore/templates/Branches/Project/mona
+  Destination Page Branch
+/sitecore/layout/Renderings/Project/mona
+  Hero (Json Rendering)
+/sitecore/content/mona/falcon-mona
+  Home → Destinations → AlUla, Jeddah (pages made from the branch, with Hero)
+  Data → Regions · Airports · Destinations · Offers
+  Presentation → Available Renderings · Placeholder Settings (Hero allowed in headless-main)
+
+## Part 1 — Insert options everywhere (Session 3)
+
+Goal: an author can right-click any parent in your site and see exactly the right types, and nothing else.
+
+**Read first: **Session 3 slides 5–7 (insert options).
+
+1. For every **folder template** you own (Destination Folder now, and the new folder templates in Part 2), open its __Standard Values → **Configure** → **Assign** and add the one template that belongs inside it.
+
+2. Under **Home**, the page Destinations must only offer destination pages. You will add the branch template from Part 3 to its insert options later.
+
+3. **Override experiment:** create a second folder Destinations Archive from Destination Folder in Data. On that one item only, assign insert options Destination **and** Offer. Right-click both folders and compare the Insert menus. Then **reset** the override (Configure → Reset, or remove the extra option) and delete the archive folder.
+
+4. In the PR Write two sentences in your notes: why insert options belong on __Standard Values, and why a per-item itself is risky.
+
+**Screenshots:** the Insert menu on Data/Destinations, and the two menus from the override experiment.
+
+## Part 2 — Extend the Falcon Air content model (Session 4)
+
+Goal: a small but realistic model with reusable references, validation and inheritance. Create every template in /sitecore/templates/Project/mona, each with __Standard Values, and every folder template with insert options (Part 1).
+
+**Read first: **Session 4 slides 12–14 and 17–19 (template types, inheritance, reference fields, validation, the Falcon Air model, do's and don'ts).
+
+| Template | Fields (type · storage) | Notes |
+| --- | --- | --- |
+| _Seo (base) | Meta Title (Single-Line) · Meta Description (Multi-Line) | Never used to create items; inherited only |
+| Region | Name (Single-Line) | Standard value: Name = $name |
+| Airport | Name (Single-Line) · Code (Single-Line, **shared**) · City (Single-Line) · Region (**Droplink**, shared) | Code validation, see below |
+| Destination *(extend)* | add Region (**Droplink**, shared) · Airport (**Droplink**, shared) | Keep the Session 2 fields |
+| Offer | Title (Single-Line) · Destination (**Droplink**, shared) · Discount % (Integer, shared) · Valid From (Date, shared) · Valid Until (Date, shared) · Terms (Rich Text) | Standard values: Title = $name, Valid From = $date |
+| Region Folder, Airport Folder, Offer Folder | no fields | Insert options → Region / Airport / Offer |
+
+### 2.1 Sources on every reference field
+
+Select each Droplink field item and set **Source** so authors can only pick from the right folder:
+
+| Field | Source |
+| --- | --- |
+| Destination → Region, Airport → Region | /sitecore/content/mona/falcon-mona/Data/Regions |
+| Destination → Airport | /sitecore/content/mona/falcon-mona/Data/Airports |
+| Offer → Destination |  |
+
+### 2.2 Validation
+
+On the Airport → Code field item set **Validation** = ^[A-Z]{3}$ and **Validation Text** = Use a 3-letter IATA code. Prove it: try saving an airport with ruh, take a screenshot of the warning, then fix it.
+
+### 2.3 Inheritance
+
+Your destination **page** template  on any page under home of type from template -> /sitecore/templates/Project/falcon-mona/Page (the page template your site uses for pages under Home) must also inherit _Seo. Add it to **__Base template** next to the existing base templates — do not replace them.
+
+### 2.4 Content
+
+| Folder in Data | Items |
+| --- | --- |
+| Regions | Gulf, Levant, North Africa |
+| Airports | AlUla (ULH), Jeddah (JED), Cairo (CAI), Riyadh (RUH), Amman (AMM) — each with its Region |
+| Destinations | 10 items (from Session 2), each with Region and Airport; at least 3 with Arabic versions |
+| Offers | 3 offers, each pointing to a destination; Arabic Title and Terms on at least one |
+
+**Screenshots:** the Offer template in the Builder tab, the validation warning, and AlUla showing its Region and Airport.
+
+## Part 3 — Branch template for destination pages (Session 4)
+
+Goal: one click creates a destination page **plus** its local datasource, ready for authors.
+
+**Read first: **Session 4 slides 15–16 (standard value tokens, branch templates).
+
+1. Create a datasource template Hero in your template folder: Heading (Single-Line), Text (Multi-Line), Image (Image). Add __Standard Values with Heading = $name.
+
+2. Go to /sitecore/templates/Branches/Project. If there is no mona folder, insert a **Branch Template Folder** named mona.
+
+3. In it, insert a **New Branch** and choose your destination page template. Name the branch Destination Page Branch. Under it you now have an item called $name.
+
+4. Under $name, insert a Data folder (template: Folder), and under Data insert a Hero item named $name hero.
+
+5. Open the Destinations page under **Home** → **Configure** → **Assign** → add Destination Page Branch. (This is a justified insert option override by assigning it to the item itself not to the folder template)
+
+6. Right-click Home/Destinations → Insert → Destination Page Branch → name AlUla. Check that AlUla/Data/AlUla hero was created with Heading = AlUla. Repeat for Jeddah.
+
+7. On each new page, set the _Seo fields in English; for AlUla also in Arabic.
+
+**Screenshots:** the branch in the content tree, and the content tree under Home/Destinations/AlUla after inserting.
+
+## Part 4 — Add a simple component to a page (Session 3)
+
+Goal: place one ready-made component on a page, give it its own content, and see where that content lives. Keep it simple: one component, one page, two languages. In Part 4B you build your own Hero component on the CMS side.
+
+**Read first: **Session 3 slides 8 and 11 (from template to page, datasources). Walkthrough: Session 3 slide 26.
+
+1. **Open the page:** open Home/Destinations/AlUla in the Page builder (the page you created from the branch in Part 3).
+
+2. **Add the component:** from the components panel, drag a simple component that asks for content into the main area. Use **Promo** if your site has it, otherwise the closest equivalent (for example **Rich Text**).
+
+3. **Give it content:** when asked, choose **Create new content**, name it AlUla intro, and write a heading and two sentences about AlUla directly on the page. Save.
+
+4. **Find the content item:** in Content Editor, find the new AlUla intro item (usually under AlUla/Data). Note its path and its template in your notes.
+
+5. **Arabic:** switch the Page builder to **Arabic**, create the Arabic version of AlUla and translate the component text.
+
+6. **Publish:** publish AlUla in English and Arabic. You will find this component in the layout JSON in Part 5 (Query A).
+
+**Screenshots:** AlUla in the Page builder in English and Arabic, and the AlUla intro item in Content Editor showing its path and template.
+
+## Part 4B — Create your own Hero rendering (Session 3)
+
+Goal: build the **CMS side** of a component yourself — rendering definition, datasource rules, rendering parameters and placeholder settings — and see it in the layout JSON. The React side comes in Session 7, so the page will show a "missing component" box for now. That is expected.
+
+**Read first: **Session 3 slides 9–13 and 15 (layout and placeholders, placeholder settings, datasources and their rules, component configuration, the layout JSON).
+
+### 4B.1 Rendering parameters template
+
+1. In /sitecore/templates/Project/mona, create template Hero Parameters.
+
+2. Set its **__Base template** to /sitecore/templates/System/Layout/Rendering Parameters/Standard Rendering Parameters. (If your site's existing parameters templates use extra SXA base templates, add the same ones.)
+
+3. Add one field: Dark Background (Checkbox). Save.
+
+### 4B.2 Rendering definition
+
+1. Go to /sitecore/layout/Renderings/Project/mona (created with your collection; if it doesn't exist, create a **Rendering Folder** named mona under /sitecore/layout/Renderings/Project).
+
+2. Insert a **Json Rendering** named Hero, and set these fields:
+
+| Field | Value | Why |
+| --- | --- | --- |
+| Component Name | Hero | Becomes componentName in the layout JSON; must match the React component name in Session 7 |
+| Datasource Template | /sitecore/templates/Project/mona/Hero | Authors can only pick or create Hero items |
+| Datasource Location | ./Data | New hero content is created under the page's own Data folder (the branch from Part 3 already made one) |
+| Parameters Template | /sitecore/templates/Project/mona/Hero Parameters | Shows the Dark Background setting per placement |
+
+### 4B.3 Make it available to authors
+
+1. **Available renderings:** in /sitecore/content/mona/falcon-mona/Presentation/Available Renderings, open a renderings group (or create one named Falcon) and add Hero to its **Renderings** list. This is what puts Hero in the Page builder's components panel.
+
+2. **Placeholder settings:** in /sitecore/content/mona/falcon-mona/Presentation/Placeholder Settings, open the item for headless-main (create it if missing, with Placeholder Key headless-main) and add Hero to **Allowed Controls**.
+
+3. Save both and refresh the Page builder.
+
+### 4B.4 Add Hero to a page in Content Editor
+
+In the Page builder, Hero shows up **greyed out** in the Components panel and can't be dragged. That is expected: the Page builder draws the page through the editing host (the Next.js app), and that app has no React component called Hero yet. So you add Hero to the page in **Content Editor** instead. This writes exactly the same presentation details the Page builder would.
+
+1. In Content Editor, select Home/Destinations/AlUla → **Presentation** tab → **Details**.
+
+2. On the **Final Layout** tab, under the default device, click **Edit** → **Controls** → **Add**.
+
+3. Select **Renderings → Project → mona → Hero**, type headless-main in **Add to Placeholder**, and click **Select**.
+
+4. Select the new Hero line → **Edit**. Set **Data Source** to AlUla/Data/AlUla hero (created by your branch in Part 3) and tick **Dark Background** (listed because you set the Parameters Template). Click **OK** → **OK**.
+
+5. Repeat steps 1–4 for Jeddah, with Data Source Jeddah/Data/Jeddah hero, and leave Dark Background unticked.
+
+6. Open AlUla in the Page builder: the main area shows a placeholder box for Hero (no React component yet), and Hero is greyed out in the Components panel. Write one sentence in your PR explaining why.
+
+7. Publish AlUla and Jeddah with subitems, in English, so the pages and their Data folders reach Experience Edge.
+
+8. Run **Query A** from Part 5 in the **Preview** IDE (works before publishing), then in **Delivery** after publishing. Inside headless-main, find your Hero:
+
+{
+  "componentName": "Hero",
+  "dataSource": "{…ID of AlUla hero…}",
+  "params": { "Dark Background": "1" },
+  "fields": {
+    "Heading": { "value": "AlUla" },
+    "Text":    { "value": "…" }
+  }
+}
+
+**Note:** the params key follows your parameter field's name; exact formatting can differ slightly. Placeholder settings (Hero allowed only in headless-main) only apply when dragging in the Page builder; you'll see them in action in Session 7, when Hero has its React component and becomes draggable.
+
+**Screenshots:** the Hero rendering item showing its four fields, the Presentation Details dialog with Hero in headless-main, Hero greyed out in the Components panel, and the part of the layout JSON with componentName: "Hero" and its params.
+
+## Part 5 — Publish and prove it with GraphQL (Session 3)
+
+Goal: show that everything you built reaches Experience Edge, and read references and components from the API.
+
+**Read first: **Session 3 slide 15 (the layout JSON) and the Preview vs Delivery slide from Session 2. Walkthrough: Session 3 slide 25.
+
+1. Publish Data (with subitems) and Home (with subitems) in **English and Arabic**.
+
+2. In the **Delivery** GraphQL IDE, run the three queries below. Save each query and its result in docs/queries.md in your repository (Part 6).
+
+**Query A — the destination page layout.** Find your component's componentName, dataSource and the local datasource text:
+
+query {
+  layout(site: "falcon-mona", routePath: "/destinations/alula", language: "en") {
+    item { rendered }
+  }
+}
+
+**Query B — an offer and the destination it points to:**
+
+query {
+  item(path: "/sitecore/content/mona/falcon-mona/Data/Offers/<your offer>", language: "en") {
+    name
+    title: field(name: "Title") { value }
+    discount: field(name: "Discount %") { value }
+    destination: field(name: "Destination") {
+      ... on LookupField { targetItem { name } }
+      jsonValue
+    }
+  }
+}
+
+If LookupField gives an error in your environment, remove that line and read the destination from jsonValue.
+
+**Query C — all destinations:**
+
+query {
+  item(path: "/sitecore/content/mona/falcon-mona/Data/Destinations", language: "en") {
+    children(first: 20) {
+      results {
+        name
+        price: field(name: "From Price") { value }
+      }
+    }
+  }
+}
+
+3. **Release boundary, with a reference:** change the Destination of one offer, save, do not publish. Run Query B in Preview and in Delivery and write down the difference. Then publish and run Delivery again.
+
+4. Run Query A with language: "ar" and find your AlUla intro component: check that its text is now in Arabic.
+
+## Part 6 — Your repository: serialize, document, pull request (Session 4)
+
+Goal: your whole content model lives in Git and is reviewed as a pull request.
+
+**Read first: **Session 4 slides 21–27 (serialization and Git). Walkthrough: Session 4 slides 32–34.
+
+### 6.1 Set up your tools, repository and the Sitecore CLI (step by step)
+
+Do this on day 1. Each block below ends with a check; don't continue until the check passes.
+
+**A. Check your tools** (5 min)
+
+1. Open Terminal (Mac) or PowerShell (Windows) and run the three commands below. 	 	
+
+2. You need .NET **10**, any recent Git, and Node 22 (for Session 7). If a command is not found, install it first: on Mac with Homebrew (brew install --cask dotnet-sdk, brew install git node@22), on Windows from dotnet.microsoft.com and git-scm.com.
+
+dotnet --version
+git --version
+node -v
+
+**Check: **all three print a version number.
+
+**B. Create and clone your repository** (10 min)
+
+1. Accept the invitation to the arcsen-academy GitHub organization (check your email).
+
+2. On GitHub: arcsen-academy → **New repository** → name falcon-mona, **Private**, tick **Add a README** → Create.
+
+3. Clone it and open the folder:
+
+git clone https://github.com/arcsen-academy/falcon-mona.git
+cd falcon-mona
+
+**Check: **git status says you are on branch main. If cloning fails with 403, sign in to GitHub again (on Mac: brew install gh then gh auth login) and make sure you accepted the organization invitation.
+
+**C. Install thre CLI** (10 min)**e Siteco**
+
+Run these inside your repository folder, one line at a time:
+
+dotnet new tool-manifest
+dotnet nuget add source -n Sitecore https://nuget.sitecore.com/resources/v3/index.json
+dotnet tool install Sitecore.CLI
+dotnet sitecore init
+dotnet sitecore plugin add -n Sitecore.DevEx.Extensibility.Serialization
+dotnet sitecore plugin add -n Sitecore.DevEx.Extensibility.XMCloud
+
+1. dotnet new tool-manifest creates .config/dotnet-tools.json, which pins the CLI version for this repo.
+
+2. If nuget add source says the source already exists, that's fine: carry on.
+
+3. dotnet sitecore init creates sitecore.json. If plugin add fails, run dotnet sitecore plugin list: the plugins may already be installed.
+
+**Check: **dotnet sitecore --help lists commands including cloud and ser.
+
+**D. Protect your tokens, then connect to academy-dev** (10 min)
+
+echo ".sitecore/user.json" >> .gitignore
+dotnet sitecore cloud login
+dotnet sitecore cloud environment connect --environment-id <academy-dev id from the class chat> --allow-write
+
+1. The first line stops your login tokens from ever being committed. Do it **before** your first commit.
+
+2. cloud login opens your browser: sign in with the same account you use for the Cloud Portal and approve the device.
+
+3. The Environment ID is posted by the instructors in the class chat.
+
+4. Open .sitecore/user.json and find the name of the endpoint that was added under endpoints. That name is your <env> in every -n <env> below.
+
+**Check: **login and connect finish without errors. If login is refused, post the error in the class chat: it is usually a role setting the instructors must fix. Never log in with someone else's account.
+
+### 6.2 Module file limited to your paths
+
+authoring/mona.module.json must include exactly these five paths, and nothing outside your name:
+
+{
+  "namespace": "Students.Mona",
+  "items": {
+    "includes": [
+      { "name": "templates",    "path": "/sitecore/templates/Project/mona" },
+      { "name": "branches",     "path": "/sitecore/templates/Branches/Project/mona" },
+      { "name": "renderings",   "path": "/sitecore/layout/Renderings/Project/mona" },
+      { "name": "presentation", "path": "/sitecore/content/mona/falcon-mona/Presentation" },
+      { "name": "data",         "path": "/sitecore/content/mona/falcon-mona/Data" }
+    ]
+  }
+}
+
+Run dotnet sitecore ser info and check it lists only these five paths. Then dotnet sitecore ser pull -n <env> and dotnet sitecore ser validate.
+
+### 6.3 Document your model and your queries
+
+Your YAML files are complete but hard to read. In this step you write two short **documentation files** in plain language, so anyone reviewing your pull request (and you, in later sessions) can understand your model without opening Sitecore. Sitecore and your code don't use these files; people do.
+
+**What you add to your repository:**
+
+falcon-mona/
+├── authoring/            (YAML from ser pull)
+├── docs/                 (NEW in this step)
+│   ├── content-model.md  (your content model, explained)
+│   └── queries.md        (your GraphQL queries and results)
+├── sitecore.json
+└── .gitignore
+
+**Step 1 — Create the folder and the two files** (2 min)
+
+In VS Code, in your repository folder: **New Folder** → docs, then inside it **New File** → content-model.md and **New File** → queries.md. Or in the terminal:
+
+mkdir docs
+touch docs/content-model.md docs/queries.md
+
+**Step 2 — Write docs/content-model.md** (20 min)
+
+This file has three parts. Take the information from your templates in Content Editor.
+
+- **A table for every template you built**: Region, Airport, Destination, Offer, _Seo, Hero and Hero Parameters. One row per field, with its **type**, its **storage** (shared, unversioned or versioned) and any **source, validation or standard value**.
+
+- **A diagram of how the templates connect**: which template points to which, through which reference field. The block marked mermaid below is a text diagram: GitHub draws it as a picture. ||--o{ means "one ... to many"; the text after the colon is the field name. If you find it confusing, a simple list like "Offer → Destination (Droplink) → Destination" is fine.
+
+- **One decision you made, in three sentences**: what you chose, what the alternative was, and why. For example, why Airport Code is shared, or why Region is a Droplink instead of text.
+
+Copy this starting point into content-model.md, then complete it. Every template you built must be there, with all its fields:
+
+# Falcon Air content model — <your name>
+
+## Templates
+
+### Region  (items in Data/Regions)
+| Field | Type             | Storage   | Notes                 |
+|-------|------------------|-----------|-----------------------|
+| Name  | Single-Line Text | Versioned | Standard value: $name |
+
+### Airport  (items in Data/Airports)
+| Field  | Type             | Storage   | Notes                    |
+|--------|------------------|-----------|--------------------------|
+| Name   | Single-Line Text | Versioned |                          |
+| Code   | Single-Line Text | Shared    | Validation: ^[A-Z]{3}$   |
+| City   | Single-Line Text | Versioned |                          |
+| Region | Droplink         | Shared    | Source: .../Data/Regions |
+
+### Destination  (items in Data/Destinations)
+| Field | Type | Storage | Notes |
+|-------|------|---------|-------|
+| ...   |      |         |       |
+
+### Offer  (items in Data/Offers)
+...
+
+### _Seo  (base template, inherited by page templates)
+...
+
+### Hero and Hero Parameters  (Hero rendering)
+...
+
+## How the templates connect
+
+```mermaid
+erDiagram
+  REGION ||--o{ AIRPORT : "Region"
+  REGION ||--o{ DESTINATION : "Region"
+  AIRPORT ||--o{ DESTINATION : "Airport"
+  DESTINATION ||--o{ OFFER : "Destination"
+```
+
+## One decision I made
+I made ... (shared / a Droplink / a base template) because ...
+The alternative was ...
+I chose this because ...
+
+**Step 3 — Write docs/queries.md** (10 min)
+
+For each of the three queries from Part 5, write a title, paste the query, paste the result from the **Delivery** IDE, and add one sentence on what it shows. Long JSON results can be shortened to the part that matters. Copy this starting point:
+
+# My GraphQL queries (Delivery API)
+
+## Query A — AlUla page layout
+```graphql
+(paste the query you ran)
+```
+Result (shortened is fine; keep the part with your components):
+```json
+(paste the result)
+```
+What it shows: ...
+
+## Query B — an offer and its destination
+(query, result, what it shows)
+Preview vs Delivery: before publishing, Preview showed ... and Delivery showed ...
+
+## Query C — all destinations
+(query, result, what it shows)
+
+**Step 4 — Check how it looks** (3 min)
+
+- In VS Code, open the file and press **Cmd+Shift+V** (Mac) or **Ctrl+Shift+V** (Windows) to preview it: the tables should show as tables.
+
+- The diagram is drawn on GitHub. To preview it before pushing, paste the mermaid lines at **mermaid.live**.
+
+- After you push (6.4), open docs/content-model.md on GitHub and check the tables and the diagram.
+
+**Done when:** every template you built is listed with all its fields; the storage of each field matches what is set in Sitecore; every reference field shows its source; the decision explains a real choice; and queries.md has all three queries with their Delivery results.
+
+### 6.4 Branch, commit, pull request
+
+git checkout -b assignment-03-04
+git add .
+git commit -m "Sessions 3-4 assignment: content model, branch, serialization"
+git push -u origin assignment-03-04
+
+Open a pull request to main, add **both instructors** as reviewers, and paste this checklist into the description, ticking each line:
+
+- ☐ Only paths under my name appear in the YAML
+
+- ☐ .sitecore/user.json is not committed
+
+- ☐ ser validate passes
+
+- ☐ Every reference field has a Source
+
+- ☐ Screenshots from Parts 1–5 are attached
+
+- ☐ docs/content-model.md and docs/queries.md are included
+
+- ☐ What I'm unsure about: …
+
+## Submission and troubleshooting
+
+### How to submit
+
+Submit any time before **Session 5 (Friday 4 December)**: post the link to your pull request in the class chat, with one sentence on the hardest part. Work at your own pace; the instructors review pull requests as they come in, and you fix any requested changes on the same branch.
+
+### Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Insert menu empty or wrong | Insert options set on the template item, not __Standard Values | Assign them on __Standard Values |
+| Droplink shows the whole tree or nothing | Source missing or path wrong | Copy the exact folder path into Source; save the field item |
+| Validation doesn't warn | Regex set on the template, not on the Code field item | Select the field item under the template's section |
+| Branch creates the page but no hero | Hero added beside $name, not under $name/Data | Move it under $name/Data in the branch |
+| $name appears literally in content | Token typed on an item, not on standard values or in a branch | Use tokens only on standard values and branch items |
+| Component won't accept my datasource | Its datasource template is a different template | Use "Create new content" or pick an item of the expected template |
+| Hero isn't in the components panel | Not added to Available Renderings | Add it to a group in Presentation/Available Renderings, refresh the Page builder |
+| Hero is greyed out in the Page builder | No React component named Hero in the editing host yet (expected until Session 7) | Add Hero through Content Editor → Presentation → Details, as in 4B.4 |
+| Page shows "missing" or "unknown component" for Hero | No React component yet | Expected until Session 7; check the layout JSON instead |
+| params missing in the JSON | Parameters Template not set, or setting not saved | Set Parameters Template on the rendering; tick Dark Background again and publish |
+| Delivery returns null | Not published, or not in that language | Publish with subitems in EN and AR |
+| ser pull pulls nothing | Wrong -n name or modules path in sitecore.json | Check .sitecore/user.json endpoints and sitecore.json |
+| ser info lists paths outside your name | Include path too broad | Fix the module file before any push |
+| cloud login or push refused | Your role or environment connection | Post the error in the class chat; don't retry with someone else's account |
+| dotnet: command not found | The .NET SDK isn't installed or the terminal was opened before installing | Install .NET 10, then open a new terminal window |
+| dotnet tool install Sitecore.CLI fails | The Sitecore package source wasn't added, or no tool manifest | Run dotnet new tool-manifest and the nuget add source line, then try again |
+| git clone or git push gives 403 | Not signed in to GitHub, or the organization invitation not accepted | Accept the arcsen-academy invitation; sign in again with gh auth login |
+| cloud environment connect asks for an ID | The Environment ID wasn't passed | Use the academy-dev Environment ID posted in the class chat |

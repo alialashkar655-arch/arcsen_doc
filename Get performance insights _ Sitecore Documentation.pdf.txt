@@ -1,0 +1,82 @@
+SitecoreAI documentation for business users
+Get performance insights
+Copy page
+Get performance insights is part of Conversion optimization in SitecoreAI. It shows how your digital
+experiences perform and the impact of the changes you make, including the personalizations, A/B/n tests, and
+search experiences you set up. These insights help you spot engagement patterns and decide what to improve
+next.
+In the navigation menu, Optimization includes several ready-to-use dashboards under Analytics. They bring
+together insights from your sites, forms, tests, personalizations, search interactions, events, and traffic so you
+can see how visitors behave and how your experiences are performing. To understand who those visitors are,
+use the profiles and audiences in Audience and insights.
+Dashboards update in real-time, powered by Azure services. This enables fast processing of live activity without
+relying on scheduled jobs or batch refreshes and supports future integration with Microsoft analytics tools such
+as Power BI and Fabric.
+Use Analytics whenever you need a clear view of audience behavior, engagement trends, and performance
+outcomes across your digital touchpoints. The dashboards can help you:
+Monitor new content or feature launches.
+Optimize live campaigns.
+Validate personalization updates immediately.
+Catch sudden drops, anomalies, or spikes early.
+Analytics dashboards in Optimization
+Users Developers EN
+12/20/26, 2:47 AM Get performance insights | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/get-performance-insights.html 1/4
+
+Each dashboard displays insights based on the interactions that occur on your site, such as page views, form
+submissions, searches, tests, or other tracked actions. Data appears once the related feature is in use and
+visitors interact with it.
+Note
+To enable performance tracking, you must create an analytics identifier and assign it to your
+website on the Settings tab.
+To consolidate data from multiple sites into one dashboard, assign the same identifier to each one.
+You can explore the following dashboards, grouped by what they measure:
+Site and visitor activity - how visitors use your sites:
+Sites - track metrics for one site or a group of sites that share the same analytics identifier, including
+visitors, views, bounce rate, and average time on site. To view standalone sites and pages dashboards, see
+sites and pages dashboards.
+Forms - monitor user engagement with forms, including views, interactions, submissions, and conversion
+rates.
+Events - view standard and custom events to understand user actions.
+Traffic - track entry routes, page activity, and movement across the site.
+Personalization and testing - results of the work you do in Personalize and test:
+12/20/26, 2:47 AM Get performance insights | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/get-performance-insights.html 2/4
+
+Component A/B/n tests - compare A/B/n test variants to find top performers and make data-driven
+improvements.
+Headless personalizations - monitor the performance of a headless experience.
+Personalization insights - track personalization reach, default experience delivery, delivery errors, delivery
+performance, and activity across channels and languages.
+Search - results of your Search experiences:
+Search - analyze how users interact with your site’s search, including views, clicks, click-through rates, top
+keywords, and null searches.
+Navigating and filtering dashboards
+To open the analytics dashboards:
+1. In the navigation menu, click Optimization.
+2. In the left sidebar, click Analytics.
+3. Use the left panel to switch between dashboards, including Sites, Forms, Component A/B/n tests,
+Headless personalizations, Personalization insights, Search, Events, and Traffic.
+4. Use the sites filter to choose between:
+All sites - view combined analytics for all sites sharing the same analytics identifier, except for A/B test
+analytics, which cannot be aggregated across sites.
+Single site - view analytics for a specific site.
+5. Use the Time filter to choose a time frame or specify a custom date range.
+Additional sites and page dashboards
+Beyond the analytics dashboards in Optimization, SitecoreAI also offers related standalone insights for pages
+and sites:
+Page insights - analyze the performance of a specific page or compare it with a variant directly within
+Analyze in Page builder.
+Channel dashboard - review analytics, manage site settings, and monitor campaigns for an individual site.
+You can customize this dashboard to show only the widgets that matter to your workflow, including those
+available through Marketplace.
+These dashboards offer additional insights for optimizing performance at both the site and page level.
+12/20/26, 2:47 AM Get performance insights | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/get-performance-insights.html 3/4
+
+Privacy policy Sitecore Trust Center Terms of use
+© Copyright 2026, Sitecore A/S or a Sitecore affiliated company.
+All rights reserved.
+If you have suggestions for improving this article, let us know! Feedback
+12/20/26, 2:47 AM Get performance insights | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/get-performance-insights.html 4/4

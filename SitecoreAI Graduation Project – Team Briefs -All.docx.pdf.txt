@@ -1,0 +1,532 @@
+SitecoreAI Graduation Project – Team Briefs
+Dec 7, 2026 · @Andrew · updated Dec 9, 2026
+Overview
+Each of the 5 teams builds a 10-page website for one real industry on SitecoreAI in 4 weeks, from Sunday
+20 December to the graduation demo on Saturday 16 January. Teams get their industry by random draw.
+Every team works from the same baseline, so the final scores compare like with like.
+Same for every team
+• 10 pages that follow one shared outline, so each site has the same kinds of pages (table below).
+• Two languages: English is the default and Arabic is right-to-left. Every page, component and form
+must work in both. A third language is an optional bonus, and each brief suggests one.
+• Three user types plus a default first-time visitor. Each user type has at least one personalization
+rule.
+• At least 4 personalization rules in total, built in Page builder's Personalize mode.
+• FAQ and help (page 10): questions and answers built from content items, shown in an accordion
+and output as FAQ structured data (JSON-LD), in both languages.
+• Content roles and workflow: Admin, Content editor and Content publisher roles, plus an
+approval workflow (next section).
+• Site search across the main listing, plus one lead form that is tracked as a goal.
+• Reusable components: the same component is used on several pages; it is not copied page by
+page. Three shared components (card, hero, call-to-action block) must appear in several looks
+(section below).
+• Webhooks: three required webhooks connect SitecoreAI to your team's endpoint, plus one
+bonus webhook (section below).
+• AI use: at least one piece of content drafted or translated with SitecoreAI's AI agents in Agentic
+Studio, shown in the final demo. AI-drafted content always passes the publisher's review before
+it is published.
+• Signature challenge: each brief names one feature special to its industry, of about the same size
+for every team. Other extras in the briefs are optional and earn no points.
+• Fictional brand: every site's footer says the brand is fictional and built for training. Healthcare
+sites add "Not medical advice" and banking sites add "Not a financial offer".
+The shared 10-page outline
+# Page type What it proves
+1 Home Hero, personalized banner, entry points to the main listings
+2 Main listing / finder Search, filters, cards built from content items
+3 Main detail page One template that renders many items
+
+# Page type What it proves
+4 Second listing A second content type with its own template
+5 Second detail page Related-items component linking back to page 3
+6 Conversion page The lead form, tracked as a goal
+7 Content hub Articles or news with categories
+8 Article detail Rich text, author, related articles
+9 About / locations Map or location cards, the brand story
+10 FAQ and help Questions and answers from content items, with FAQ
+structured data (JSON-LD) in both languages
+Personalization conditions to use. SitecoreAI's audience builder offers ready-made conditions: country
+or region, UTM values, referrer, new or returning visitor, number of page views, pages visited, device and
+operating system, and time or day. Country conditions only work once the developer captures
+geolocation with the Cloud SDK. Every rule in the briefs below uses one of these conditions. The briefs
+use "Visited" as shorthand for "the visitor has visited page X in this session". Where a rule combines two
+conditions, both must be true. The instructors test every rule below on a test site before 20 December; if
+a condition is not available in academy-dev, your team gets a replacement condition in writing in Sprint
+1, and the judges score the rule with that replacement.
+Content roles and workflow (task for every team)
+Every team sets up three roles and one approval workflow, so no page goes live until a publisher
+approves it. Each team member gets a user with one of these roles, and the final demo shows content
+moving through the workflow.
+Role Permissions Restrictions
+Admin Creates users and assigns roles, builds the workflow,
+manages site settings, languages and templates
+Used for setup only, not
+for daily editing
+Content editor Creates and edits pages and components in Draft,
+uploads media, adds Arabic translations, submits
+items for approval
+Cannot approve or
+publish
+Content publisher Reviews submitted items, approves them or rejects
+them with a comment, publishes approved items
+Cannot manage users,
+roles or site settings
+
+standard workflow · 3 states before going live
+An editor's change starts in Draft and goes to the publisher on Submit. A rejected item goes back to the
+editor with the publisher's comment.
+Tasks
+• ☐ Admin creates the Content editor and Content publisher roles, based on Sitecore's built-in
+authoring and publishing roles.
+• ☐ Admin creates the team's own workflow with three states: Draft (initial), Awaiting approval,
+and Approved (final). The commands are Submit (Draft to Awaiting approval), Approve (Awaiting
+approval to Approved) and Reject (Awaiting approval back to Draft). Sitecore's sample workflow
+is only an example, so teams build their own.
+• ☐ Admin sets security on the workflow: editors can run Submit only, publishers can run Approve
+and Reject, and only publishers have publishing rights.
+• ☐ Admin sets the workflow as the default workflow on the page templates and the component
+data-source templates, so every new item starts in Draft.
+• ☐ Admin creates one user per role and assigns each team member a user.
+• ☐ Demo: an editor submits a page, the publisher rejects it with a comment, the editor fixes it
+and submits again, then the publisher approves and publishes it.
+Shared components (task for every team)
+Every team builds three shared components that appear on several pages, each page showing it in a
+different look. Each look below is required, and editors must be able to place these components on
+pages themselves.
+Component Page Required look
+Card Main listing (page 2) Vertical: image on top, title, 2-line summary, tag,
+link
+Card Home carousel (page 1) Compact: image and title only
+Card Related items on detail
+pages (pages 3 and 5)
+Horizontal: small image on the left, title and one
+line on the right
+Card Content hub (page 7) Text only: category tag, date, title, summary, no
+
+Component Page Required look
+image
+Hero Home (page 1) Full-width image with headline, subtitle and a
+search box
+Hero Listing pages (pages 2
+and 4)
+Short banner: title and breadcrumb only
+Hero Detail pages (pages 3
+and 5)
+Split: image on one side, title and key facts on
+the other
+Call-to-action block Home (page 1) Full-width coloured strip with one button
+Call-to-action block Detail pages (pages 3
+and 5)
+Side box: price or key fact, button, phone
+number
+Call-to-action block Article detail (page 8) Small inline box between paragraphs
+What each industry's card shows:
+Industry Card content
+Healthcare Doctor or department: photo, name, specialty, branch
+Tourism Tour or destination: photo, name, duration, price from
+Banking Product: card or loan image, name, key rate or benefit
+Real estate Project or unit: photo, name, location, price from
+Higher education Program or faculty: photo, name, degree level, faculty
+In Arabic, every look mirrors right to left. For example, the horizontal card puts its image on the right.
+Webhooks (task for every team)
+Every team connects SitecoreAI to its endpoint with three required webhooks, plus one bonus webhook.
+When an event happens, SitecoreAI sends its details to the endpoint as an HTTP POST in JSON or XML.
+Only developer or admin roles can create webhooks, so the team's Admin sets up webhooks 1, 2 and 4,
+and the instructors create webhook 3.
+# Webhook Type Trigger What the endpoint does Status
+1 Approval
+alert
+Webhook
+submit
+action
+An item enters
+Awaiting
+approval
+Posts a message in the team's
+Teams or Slack channel telling the
+publisher what to review
+Required
+2 Industry
+event
+Webhook
+event
+An item of the
+template
+named in your
+The industry action in the next
+table
+Required
+
+# Webhook Type Trigger What the endpoint does Status
+handler brief is created
+or saved
+3 Live-site
+refresh
+Experience
+Edge
+webhook
+Publishing to
+Experience
+Edge
+completes
+Checks the shared secret, ignores
+publishes from other teams' sites,
+then calls the front-end app's
+revalidation route so the live site
+shows the new content without a
+redeploy
+Required
+4 Arabic
+check
+Webhook
+validation
+action
+The Approve
+command runs
+Checks that the item has an Arabic
+version with its required fields
+filled; if not, it rejects the approval
+with a reason
+Bonus
+Webhooks 1 and 4 hang on the workflow from the roles section. Webhook 3 is created by the instructors
+with the Experience Edge Admin API, pointing at your endpoint with your team's shared secret: you build
+the receiving route, not the webhook. All teams share one environment, so your endpoint receives every
+team's publishes and must keep only your own site's.
+Industry Event Webhook 2 action
+Healthcare A new Doctor profile item is
+created
+Notifies the call-centre system so agents can
+book the new doctor
+Tourism A Tour item is saved (for
+example a price change)
+Alerts the sales team with the old and new
+price
+Banking A Product item is saved Writes an audit-log entry: who changed which
+product, and when
+Real estate A Unit item is saved (price or
+availability)
+Pushes the update to the sales CRM
+Higher education A new Event item is created Notifies the student mobile app so it can show
+the event
+Tasks
+• ☐ Build one endpoint that receives every webhook, checks a shared secret and logs its payload:
+an ASP.NET Core service (recommended; the integration lead owns it) or a front-end app API
+route.
+• ☐ Admin creates webhooks 1 and 2, and webhook 4 for the bonus. Send the instructors your
+endpoint URL and shared secret for webhook 3 by the Sprint 2 demo (Friday 1 January).
+• ☐ Demo: submit a page and show the alert; save an item of your industry template and show
+the industry action; publish a change and show the live site update. Bonus: try to approve a page
+with no Arabic version and show the rejection.
+
+Brief 1: Healthcare – private hospital network
+A website for a group of hospitals and clinics in Cairo, Giza and Alexandria. The team invents the brand
+name. The site's job is to help patients find a doctor and book an appointment.
+Pages and components
+# Page Key components
+1 Home Hero banner (personalized), emergency hotline strip,
+quick-action tiles (Find a doctor, Book, Packages),
+department icon grid, health-library teaser
+2 Find a doctor Search bar, filters (specialty, branch, language spoken,
+gender), doctor cards, pagination
+3 Doctor profile Profile header with photo, qualifications list, weekly
+clinic-schedule table (signature challenge), branch
+card, Book CTA, related doctors
+4 Departments Department card grid with icons, short intro text
+5 Department detail Rich-text overview, services accordion, doctors-in-thisdepartment carousel, related check-up packages
+6 Book an appointment Booking form (department, doctor, preferred date,
+contact details; multi-step is optional), confirmation
+message, goal tracking
+7 Health library Featured article, article cards, category filter (heart,
+children, women's health)
+8 Article detail Rich text, reviewing-doctor card, related articles, share
+buttons (optional)
+9 Branches and contact Branch cards with map, opening hours, hotline and
+WhatsApp buttons
+10 FAQ and help Patient guide: FAQ accordion by category
+(appointments, insurance, visiting hours), insurancepartners list, hotline call-to-action block, FAQ
+structured data
+Languages: English and Arabic. Bonus: French, for patients from North and West Africa.
+User types and personalization rules
+User type SitecoreAI
+condition
+What changes
+First-time visitor (default) No rule Generic hero: "Find the right doctor near you"
+
+User type SitecoreAI
+condition
+What changes
+Heart patient Visited the
+Cardiology
+department
+page
+Home hero shows the cardiac check-up package;
+health-library teaser shows heart articles
+International patient Country is not
+Egypt
+Hero promotes the International Patient Office,
+with a WhatsApp CTA and visa-letter information
+Returning patient Returning
+visitor
+Quick-action tiles lead with "Book a follow-up"
+and the hotline
+Mobile visitor Device is
+mobile
+A sticky click-to-call emergency bar appears at the
+bottom of every page
+Signature challenge: Clinic schedule. The doctor profile shows a weekly clinic-schedule table built from
+schedule items that authors manage in SitecoreAI (day, branch, from and to), with Arabic day names on
+the Arabic site. The Book button opens the booking form with that doctor already selected.
+Optional extras (no points): a multi-step booking form, a WhatsApp button, share buttons.
+Brief 2: Tourism – tour operator in Egypt
+A website for a tour company selling Nile cruises, Red Sea diving, desert trips and Cairo day tours. The
+team invents the brand name. The site's job is to turn browsing into a quote request.
+Pages and components
+# Page Key components
+1 Home Hero (personalized; a video or image slider is optional), tripfinder search box, featured tours carousel, destination tiles,
+travel-blog teaser
+2 Tour finder Search, filters (destination, duration, budget, trip type), tour
+cards with price-from badge
+3 Tour detail Photo gallery, day-by-day itinerary accordion and season price
+box (signature challenge), includes/excludes lists, map
+(optional), Request a quote CTA, similar tours
+4 Destinations Destination card grid (Cairo, Luxor, Aswan, Hurghada, Sharm
+El Sheikh, Siwa)
+5 Destination detail Intro rich text, best-time-to-visit block, top-sights cards, toursin-this-destination carousel
+6 Plan my trip Quote form (dates, number of travellers, interests, budget),
+
+# Page Key components
+confirmation message, goal tracking
+7 Travel blog Featured post, post cards, category filter (history, diving, food,
+tips)
+8 Blog post Rich text, image gallery, author card, related tours
+9 About us Brand story, licences and partner logos, team cards, office
+location map
+10 Travel FAQ FAQ accordion by category (visas, payments, safety, what to
+pack), visa-information block, WhatsApp call-to-action, FAQ
+structured data
+Languages: English and Arabic. Bonus: German, one of Egypt's largest tourist markets.
+User types and personalization rules
+User type SitecoreAI condition What changes
+First-time visitor (default) No rule Generic hero: "Discover Egypt your way"
+International tourist Country is not Egypt Hero promotes Nile cruise packages with
+prices in USD, plus a visa-information strip
+Local resident Country is Egypt Hero promotes weekend trips to the Red
+Sea and North Coast, with prices in EGP
+Diver Visited the Hurghada or
+Sharm El Sheikh
+destination page
+Featured tours carousel leads with diving
+packages
+Weekend planner Day is Friday or
+Saturday
+Hero promotes last-minute weekend trips
+with this week's departures
+Signature challenge: Itinerary and season prices. A tour's day-by-day itinerary is built from Day items
+under the tour, and the price box shows the price for the current season, taken from season prices that
+authors manage in SitecoreAI.
+Optional extras (no points): an image or video slider in the hero, a map on the tour page, a photo-gallery
+lightbox.
+Brief 3: Banking – retail bank
+A website for a bank's personal and small-business products. The team invents the brand name. The
+site's job is to help visitors pick a product and apply or request a call back. Every product page carries a
+legal-disclaimer component.
+Pages and components
+
+# Page Key components
+1 Home Hero (personalized), product-category tiles (cards,
+loans, accounts, business), rates strip, app-download
+banner, tips teaser
+2 Cards Card listing with filters (credit, debit, prepaid), compareup-to-3 component (optional)
+3 Card detail Card image, benefits list, fees-and-limits table, eligibility
+checklist, legal disclaimer, Apply CTA
+4 Loans Loan listing (personal, car, home, SME) with key-rate
+badges
+5 Loan detail Loan calculator (amount, term, monthly payment;
+signature challenge), required-documents list, legal
+disclaimer, related loans
+6 Apply / call back Application or call-back form (product, name, phone,
+city, best time to call), consent checkbox, goal tracking
+7 Money tips Article cards, category filter (saving, budgeting, fraud
+awareness)
+8 Article detail Rich text, related products box, related articles
+9 Branch and ATM finder Search by city or area, result cards with hours and
+services, map (optional)
+10 Help and FAQ FAQ accordion by category (cards, loans, accounts,
+security), fraud-awareness alert block, hotline call-toaction, FAQ structured data
+Languages: English and Arabic. Bonus: French.
+User types and personalization rules
+User type SitecoreAI condition What changes
+First-time visitor (default) No rule Generic hero: "Banking that fits your
+life"
+Student UTM campaign is "university"
+(from a campus ad) or visited
+the student-account page
+Hero shows the student account and
+youth prepaid card
+Business owner Visited the SME loan page or
+a business-banking page
+Home tiles lead with SME loans and
+business accounts
+
+User type SitecoreAI condition What changes
+Serious borrower Visited a loan detail page,
+and number of page views is
+3 or more
+A "Talk to a loan advisor" call-back
+banner appears on loan pages
+Egyptian abroad Country is not Egypt Hero promotes remittance services
+and USD savings accounts
+Signature challenge: Loan calculator. On loan detail pages, visitors enter an amount and a term and see
+the monthly payment, calculated from the rate and limits that authors manage per loan product in
+SitecoreAI, so marketing can change a rate without a developer. Every product page also carries the
+legal-disclaimer component.
+Optional extras (no points): compare up to 3 cards, a map on the branch finder.
+Brief 4: Real estate – property developer
+A website for a developer with compounds in New Cairo, the North Coast and the Red Sea. The team
+invents the brand name. The site's job is to get buyers to register interest or book a site visit.
+Pages and components
+# Page Key components
+1 Home Hero (personalized), featured-projects carousel, quick
+unit-search box, "why us" stats, latest construction
+updates
+2 Projects Project cards, map view (optional), filters (location,
+type: apartments, villas, chalets)
+3 Project detail Gallery, master-plan image, amenities icon grid,
+location map with nearby schools and malls,
+payment-plans table, brochure download (optional)
+4 Unit search Filters (budget, bedrooms, area in m², delivery year),
+unit result cards
+5 Unit detail Floor plan, specs table, price, instalment calculator
+(signature challenge), similar units
+6 Book a site visit Form (project, preferred date, contact details, budget
+range), confirmation, goal tracking
+7 News and construction updates Update cards with progress photos, category filter
+8 Update detail Rich text, photo gallery, related project card
+9 About the developer Brand story, delivered-projects timeline, partner
+
+# Page Key components
+logos, head-office map
+10 Buyer's guide and FAQ FAQ accordion by category (payment plans, delivery,
+contracts, foreign buyers), buying-steps block,
+WhatsApp sales call-to-action, FAQ structured data
+Languages: English and Arabic. Bonus: Russian, for foreign buyers at the Red Sea compound.
+User types and personalization rules
+User type SitecoreAI condition What changes
+First-time visitor (default) No rule Generic hero: "Find your next home"
+Egyptian in the Gulf Country is Saudi
+Arabia, UAE, Kuwait or
+Qatar
+Hero shows USD payment plans, a virtualtour link and a WhatsApp sales CTA
+Summer-home seeker Visited the North
+Coast project page
+Featured carousel leads with North Coast
+chalets; hero shows the summer offer
+Serious buyer Visited a unit detail
+page, and number of
+page views is 5 or
+more
+A sticky "Book a site visit" bar appears on
+every page
+Returning visitor Returning visitor Hero shows "New phase launched" with a
+link to the Projects page
+Signature challenge: Instalment calculator. Authors manage payment plans per project in SitecoreAI
+(down payment and number of years). The unit detail page calculates the monthly instalment for that
+unit's price under each plan.
+Optional extras (no points): a map view on the Projects page, a brochure download, a virtual-tour link.
+Brief 5: Higher education – private university
+A website for a private university with engineering, business, computer science and medicine faculties.
+The team invents the brand name. The site's job is to get applications and open-day sign-ups.
+Pages and components
+# Page Key components
+1 Home Hero (personalized), program-finder search box, faculty
+tiles, key-dates strip, news and events teaser
+2 Program finder Search, filters (faculty, degree level, language of study),
+program cards
+
+# Page Key components
+3 Program detail Overview, study-plan accordion by year (signature
+challenge), career-outcomes list, fees and scholarships
+box, Apply CTA, related programs
+4 Faculties Faculty card grid with dean quote
+5 Faculty detail Dean's message, departments list, staff carousel,
+programs-in-this-faculty cards
+6 Apply / admissions enquiry Multi-step form (program, high-school certificate type,
+grade, contact details), confirmation, goal tracking
+7 News and events News and event cards, calendar view (optional),
+category filter
+8 Event or news detail Rich text, date and location block, Register for event
+CTA, related events
+9 Campus and student life Facilities gallery, clubs cards, campus map, transport
+routes
+10 Admissions FAQ FAQ accordion by category (requirements, fees and
+scholarships, international students), requireddocuments checklist, admissions-office call-to-action,
+FAQ structured data
+Languages: English and Arabic. Bonus: German or French, for partner-university programs.
+User types and personalization rules
+User type SitecoreAI condition What changes
+Prospective
+student
+(default)
+No rule Hero: "Apply now" with scholarship highlights
+Parent UTM campaign is "parents"
+(from a parents' newsletter
+or ad)
+Hero and key-dates strip show fees, instalment
+options, campus safety and transport
+International
+student
+Country is not Egypt Hero shows English-taught programs, visa support
+and student housing
+Serious
+applicant
+Visited a program detail
+page, and number of page
+views is 3 or more
+A "Book a campus tour" banner appears, linking to
+the open-day event page
+Current Referrer is the student portal Key-dates strip shows registration deadlines and
+
+User type SitecoreAI condition What changes
+student exam schedules instead of admissions dates
+Signature challenge: Study plan and fees. A program's study-plan accordion is built from Course items
+grouped by year, and the fees box shows fees and scholarship rules that authors manage in SitecoreAI.
+Optional extras (no points): a calendar view for events, a staff carousel.
+4-week plan and judging
+All teams follow the same weekly plan, from Sunday 20 December to Saturday 16 January, and each
+week ends with a short check at the Friday sprint demo so no team falls behind unnoticed.
+4-week plan · one check at the end of each week
+The content model comes first because every page, component and personalization rule depends on it.
+Teams that skip that review in week 1 usually rebuild templates in week 3.
+Judging rubric (100 points + up to 5 bonus)
+Criterion Points What judges look for
+Baseline complete 15 All 10 pages live in English and Arabic, working
+search, lead form tracked as a goal, and the
+signature challenge working with author-managed
+data
+Components and content model 20 Clean templates; shared components reused across
+pages, not copied, in every required look; content
+editable by a non-developer
+Personalization 10 4 or more rules that work in the demo
+Engineering and quality 10 Reviewed pull requests, green CI, serialization
+limited to your team's paths, no secrets in the repo;
+Lighthouse mobile performance and accessibility of
+
+Criterion Points What judges look for
+80 or more on the home page and one detail page,
+in both languages
+Content roles and workflow 10 Three roles set up; a page is rejected, fixed,
+approved and published live in the demo
+Webhooks 10 Webhooks 1 to 3 fire in the demo and the endpoint
+shows each payload
+Design and user experience 10 Correct Arabic right-to-left layout, mobile layout,
+consistent look across pages
+AI in the content workflow 5 A real piece of site content drafted or translated
+with SitecoreAI agents, reviewed by the publisher,
+shown live
+Final demo 10 A clear walk through each user type, with every
+team member presenting a part
+Bonus up to 5 A third language, webhook 4 (Arabic check), or a
+second site in the same collection that shares
+content (multisite)
+Individual scores. Separately from the team score, the instructors rate each member from 1 to 5 on their
+contribution, using the Git history, pull request reviews, the team's who-did-what table and their
+answers in the demo questions. Individual scores feed the hiring decisions; they never change the team
+score.

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessions 2–3 Interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient technical instructor; clear, concrete, no fluff.
+   IDEA: the Session 2 deck turned into a working bench: every concept has a control you can press.
+   PICTURE: each slide's main visual is a live model (flows, simulators, explorers) taking the stage.
+   COLOUR and TYPE: Arcsen deck palette: warm paper, ink black panels, one orange accent; Red Hat Display/Text.
+   LAYOUT: top bar with section links, one slide on stage, prev/next and progress below, speaker notes drawer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ec,#121212);--card:light-dark(#ffffff,#1c1c1c);--soft:light-dark(#efebe5,#262626);
+--ink:light-dark(#151515,#f1eee9);--mute:light-dark(#5b5853,#b3aea6);--line:light-dark(#dcd6cd,#383532);
+--acc:light-dark(#d9480f,#ff7a3d);--accsoft:light-dark(#fde6d8,#3a2417);--dark:#151515;--darkink:#f4f1ec;
+--ok:light-dark(#2b7a3d,#6fcf86);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+a{color:var(--acc)}code,pre{font-family:"Red Hat Mono",ui-monospace,monospace}code{overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.brand{font:700 15px "Red Hat Display",system-ui,sans-serif;white-space:nowrap}.brand b{color:var(--acc)}
+.secs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin;padding-bottom:2px}
+.secs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.secs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px) 120px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+main.notes-open{grid-template-columns:minmax(0,1fr) 320px}
+.slide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3.4vw,44px);min-height:min(640px,calc(100vh - 210px));display:flex;flex-direction:column;gap:22px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.slide h2{font-size:clamp(28px,4vw,46px)}
+.lead{font-size:18px;color:var(--mute);max-width:70ch;margin:0}
+aside.notes{background:var(--dark);color:var(--darkink);border-radius:18px;padding:22px;font-size:15px;align-self:start;position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;white-space:pre-line}
+aside.notes h3{font-size:16px;margin-bottom:10px;color:#ffb38a}
+aside.notes[hidden]{display:none}
+@media(max-width:900px){main.notes-open{grid-template-columns:minmax(0,1fr)}aside.notes{position:static;max-height:none}}
+nav.foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;padding:10px;z-index:5}
+.count{font:600 15px "Red Hat Display",system-ui,sans-serif;min-width:70px;text-align:center}
+/* building blocks */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--dark);color:var(--darkink);text-align:start;padding:10px 12px;font:600 14px "Red Hat Display",system-ui,sans-serif}
+th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.hl td{background:var(--accsoft)}td:first-child{font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col{border-radius:14px;padding:20px;background:var(--soft)}.col.dk{background:var(--dark);color:var(--darkink)}
+.col h3{font-size:14px;color:var(--acc);margin-bottom:10px}.col.dk h3{color:#ff9a66}
+.col ul{margin:0;padding-inline-start:18px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--soft);border-radius:12px;padding:14px 16px 14px 60px;position:relative}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:18px;top:14px;color:var(--acc);font:700 15px "Red Hat Display",system-ui,sans-serif}
+.steps li.on{background:var(--dark);color:var(--darkink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--soft);border-radius:14px;padding:18px}
+.panel.dk{background:var(--dark);color:var(--darkink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.cols,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;background:var(--accsoft);color:var(--acc)}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.node{flex:1 1 130px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:14px;text-align:center;font-weight:600;transition:.25s}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px}
+.node.on{border-color:var(--acc);background:var(--accsoft)}.node.off{opacity:.3;text-decoration:line-through}
+.arrow{align-self:center;padding:0 6px;color:var(--mute);font-size:22px}
+@media(max-width:700px){.arrow{transform:rotate(90deg);width:100%;text-align:center}}
+pre.code{background:var(--dark);color:#e9e5df;border-radius:14px;padding:18px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:0}
+pre.code .k{color:#ff9a66}pre.code .c{color:#8f8a83}pre.code span.hl{background:#5a2a12;outline:1px solid #ff7a3d;border-radius:3px}
+.msg{font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.reveal{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);text-align:start;color:var(--ink);width:100%}
+.reveal .a{display:none;margin-top:8px;color:var(--acc);font-weight:600}.reveal.open .a{display:block}
+.refs a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.refs a b{color:var(--ink);display:block}.refs a span{font-size:13px;overflow-wrap:anywhere}
+.big{font:800 clamp(56px,10vw,120px)/1 "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.cover{background:var(--dark);color:var(--darkink);justify-content:flex-end}
+.cover h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}.cover .lab{color:#ff9a66}
+.cover p{color:#c9c3ba;font-size:19px;max-width:60ch;margin:0}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.mock .mh{background:var(--soft);padding:8px 12px;font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.cmp{padding:12px;border:2px dashed var(--line);border-radius:10px;margin:8px;cursor:pointer;background:var(--card);text-align:start;width:calc(100% - 16px);color:var(--ink)}
+.cmp.on{border-color:var(--acc);border-style:solid;background:var(--accsoft)}
+.ph{margin:8px;border:1px solid var(--line);border-radius:12px;padding:4px 0}.ph>small{padding:0 12px;color:var(--mute);font-family:"Red Hat Mono",ui-monospace,monospace;font-size:12px}
+textarea,select{font:16px "Red Hat Text";border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);width:100%}
+details{background:var(--soft);border-radius:10px;padding:6px 12px;margin:4px 0}details details{background:var(--card)}
+summary{cursor:pointer;font-weight:600;padding:6px 0;font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--dark);color:var(--darkink)}
+.box{border-radius:12px;padding:14px;background:var(--soft);border:2px solid transparent;transition:.25s}
+.box.gone{opacity:.35}.box.gone b{text-decoration:line-through}.box.new{border-color:var(--acc);background:var(--accsoft)}
+.nest{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--card);text-align:start;width:100%;color:var(--ink)}
+.nest.on{border-color:var(--acc)}.nest .nest{margin-top:10px}
+.arch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:900px){.arch{grid-template-columns:minmax(0,1fr)}}
+.dg svg{width:100%;height:auto;display:block}.dg text{font-family:"Red Hat Text",system-ui,sans-serif}
+.dg .th{font-size:14px;font-weight:600;fill:var(--ink)}.dg .t{font-size:14px;fill:var(--ink)}.dg .ts{font-size:12px;fill:var(--mute)}.dg .arr{stroke:var(--mute);stroke-width:1.5;fill:none}
+.dg .c-purple>rect,.dg rect.c-purple{fill:light-dark(#EEEDFE,#3C3489);stroke:light-dark(#534AB7,#AFA9EC)}.dg .c-purple>.th{fill:light-dark(#3C3489,#EEEDFE)}.dg .c-purple>.ts{fill:light-dark(#534AB7,#CECBF6)}
+.dg .c-coral>rect,.dg rect.c-coral{fill:light-dark(#FAECE7,#712B13);stroke:light-dark(#993C1D,#F0997B)}.dg .c-coral>.th{fill:light-dark(#712B13,#FAECE7)}.dg .c-coral>.ts{fill:light-dark(#993C1D,#F5C4B3)}
+.dg .c-gray>rect,.dg rect.c-gray{fill:light-dark(#F1EFE8,#444441);stroke:light-dark(#5F5E5A,#B4B2A9)}.dg .c-gray>.th{fill:light-dark(#444441,#F1EFE8)}.dg .c-gray>.ts{fill:light-dark(#5F5E5A,#D3D1C7)}
+.dg .c-teal>rect,.dg rect.c-teal{fill:light-dark(#E1F5EE,#085041);stroke:light-dark(#0F6E56,#5DCAA5)}.dg .c-teal>.th{fill:light-dark(#085041,#E1F5EE)}.dg .c-teal>.ts{fill:light-dark(#0F6E56,#9FE1CB)}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <div class="brand">Arcsen Academy · <b>Session 4</b></div>
+  <div class="secs" id="secs"></div>
+  
+ </div>
+ <div class="prog"><i id="prog"></i></div>
+</header>
+<main id="main"><section class="slide" id="stage" aria-live="polite"></section></main>
+<nav class="foot"><button class="btn" id="prev">← Previous</button><span class="count" id="count"></span><button class="btn pri" id="next">Next →</button></nav>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const DOC='https://doc.sitecore.com/sai/en/developers/sitecoreai/',XP='https://doc.sitecore.com/xp/en/developers/';
+const tbl=(rows,hl=-1)=>`<div class="scroll"><table class="stack"><thead><tr>${rows[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r,i)=>`<tr data-i="${i}" class="${i===hl?'hl':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const cols=(l,li,r,ri)=>`<div class="cols"><div class="col"><h3>${l}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="col dk"><h3>${r}</h3><ul>${ri.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const refs=a=>`<div class="refs">${a.map(([t,u,m])=>`<a href="${u}" target="_blank" rel="noopener"><b>${t}${m?` <span class="chip">${m}</span>`:''}</b><span>${u}</span></a>`).join('')}</div>`;
+const reveals=a=>`<div style="display:grid;gap:10px">${a.map(([q,ans])=>`<button class="reveal"><b>${q}</b><div class="a">${ans}</div></button>`).join('')}</div>`;
+const wireReveals=el=>$$('.reveal',el).forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const codeb=(t,lang)=>`<div style="position:relative"><button class="btn copy" style="position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px;font-size:13px">Copy</button><pre class="code" style="padding-top:46px" data-code="${encodeURIComponent(t)}">${esc(t)}</pre></div>`;
+const checklist=a=>`<div style="display:grid;gap:8px">${a.map(x=>`<label class="panel row" style="cursor:pointer;flex-wrap:nowrap;padding:12px 14px;align-items:flex-start"><input type="checkbox" style="width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--acc)"><span>${x}</span></label>`).join('')}</div>`;
+const S=[];const add=(sec,lab,title,body,notes,init)=>S.push({sec,lab,title,body,notes:notes||'',init});
+const agenda=(a,note)=>[()=>`<div style="display:flex;height:46px;border-radius:10px;overflow:hidden">${a.map((x,i)=>`<button title="${x[1]}" data-i="${i}" class="seg" style="flex:${x[2]};border:0;border-inline-end:2px solid var(--card);background:${x[1]==='Break'?'var(--line)':x[1].startsWith('Lab')?'var(--acc)':'var(--ink)'};color:${x[1].startsWith('Lab')?'#fff':'var(--bg)'};font-size:12px;font-weight:600">${x[2]>=15?x[2]+'′':''}</button>`).join('')}</div>`+tbl([['Starts','Topic','Minutes'],...a.map(x=>[x[0],x[1],x[2]])]),note,el=>$$('.seg',el).forEach(b=>b.onclick=()=>{$$('tr',el).forEach(t=>t.classList.toggle('hl',t.dataset.i===b.dataset.i))})];
+const goals=g=>[()=>`<p class="lead">Tick each goal when you can do it.</p>${checklist(g.map((x,i)=>`<b style="color:var(--acc)">Goal ${i+1}.</b> ${x}`))}`,`Read the goals, and come back to them at the recap.`];
+const breakSlide=n=>add('Lab','PAUSE','15-minute break',()=>`<div class="big" id="clk" style="font-size:clamp(80px,16vw,180px)">15:00</div><div class="row"><button class="btn pri" id="cs">Start</button><button class="btn" id="cr">Reset</button></div><p class="lead">We resume with the lab.</p>`,n,
+el=>{let left=900,t=null;const r=()=>$('#clk',el).textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+$('#cs',el).onclick=()=>{if(t){clearInterval(t);t=null;$('#cs',el).textContent='Start'}else{t=setInterval(()=>{if(!$('#clk',el)){clearInterval(t);t=null;return}left=Math.max(0,left-1);r();if(!left){clearInterval(t);t=null}},1000);$('#cs',el).textContent='Pause'}};$('#cr',el).onclick=()=>{left=900;r()};r()});
+const LABURL='https://claude.ai/artifact/W6BVXZ5HuxAgyaavRxomsn';
+/* ================= SESSION 4 ================= */
+add('Start','','',()=>`<div class="lab">ARCSEN ACADEMY FOR SITECORE · SESSION 4</div><h1>Session 4 · Content modeling in depth and your first repository</h1><p>Template types, inheritance, references, tokens, branches and validation; then serialization with the Sitecore CLI, so your content model lives in Git and goes through pull requests.</p><div class="row"><span class="chip">Use ← → or the buttons</span></div>`,
+``);
+add('Start','SESSION 4','The three-hour plan',...agenda([['00:00','Recap of Session 3 and assignment check',10],['00:10','Architecture: XP vs SitecoreAI',15],['00:25','Content modeling in depth',35],['01:00','Serialization and Git',20],['01:20','Break',15],['01:35','Lab: model, serialize, open a PR',75],['02:50','Recap and the assignment',10]],
+``));
+add('Start','LEARNING GOALS','What you will be able to do',...goals(["Explain the XP and SitecoreAI architectures layer by layer, and where a .NET Core rendering host or content API fits.","Choose the right kind of template: page, datasource, folder, base or parameters.","Use inheritance, reference fields with sources, standard-value tokens and branch templates on purpose.","Add field validation so authors can't save bad data.","Explain what serialization is and why the content model belongs in Git.","Set up the Sitecore CLI, write a module file limited to your own paths, and pull your items.","Commit serialized items and open a pull request."]));
+add('Start','SESSION 3 RECAP','Where we left off',()=>`<p class="lead">Answer out loud first, then click.</p>`+reveals([['What joins the layout JSON to your React code?','componentName, through the component map.'],['Datasource vs rendering parameters?','Datasource = reusable content item; parameters = settings for one placement.'],['Where do insert options belong?','On the __Standard Values of the parent\'s template.'],['What does $name do on standard values?','Fills the field with the new item\'s name.'],['Delivery returns null for your item. First two checks?','Is it published? In that language?']]),
+``,wireReveals);
+
+const SVG_XP=`<svg width="100%" viewBox="0 0 680 560" role="img"><title>Sitecore XP headless, by layer</title><desc>Authoring side: authors, Sitecore UIs, CM server, core and master databases. Delivery side: visitors, rendering host built with Next.js or ASP.NET Core, CD servers with the Layout Service, web database. Publishing copies master to web. XP adds xConnect, xDB, Processing and Reporting.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="280" y="30" text-anchor="middle" dominant-baseline="central">Authoring side</text>
+<text class="th" x="530" y="30" text-anchor="middle" dominant-baseline="central">Delivery side</text>
+<line x1="40" y1="122" x2="650" y2="122" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<line x1="40" y1="224" x2="650" y2="224" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<line x1="40" y1="320" x2="650" y2="320" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<line x1="40" y1="404" x2="650" y2="404" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<text class="ts" x="40" y="82" dominant-baseline="central">People</text>
+<text class="ts" x="40" y="173" dominant-baseline="central">Presentation</text>
+<text class="ts" x="40" y="268" dominant-baseline="central">Application</text>
+<text class="ts" x="40" y="362" dominant-baseline="central">Data</text>
+<text class="ts" x="40" y="454" dominant-baseline="central">XP only</text>
+<g class="c-gray"><rect x="170" y="60" width="220" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="82" text-anchor="middle" dominant-baseline="central">Authors</text></g>
+<g class="c-gray"><rect x="420" y="60" width="220" height="44" rx="8" stroke-width="0.5"/><text class="th" x="530" y="82" text-anchor="middle" dominant-baseline="central">Visitors</text></g>
+<g class="c-purple"><rect x="170" y="145" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="280" y="165" text-anchor="middle" dominant-baseline="central">Sitecore UIs</text><text class="ts" x="280" y="183" text-anchor="middle" dominant-baseline="central">Content Editor, Exp. Editor</text></g>
+<g class="c-coral"><rect x="420" y="138" width="220" height="70" rx="8" stroke-width="0.5"/><text class="th" x="530" y="156" text-anchor="middle" dominant-baseline="central">Rendering host</text></g>
+<rect class="c-coral" x="432" y="172" width="94" height="26" rx="6" stroke-width="0.5"/><text class="ts" x="479" y="185" text-anchor="middle" dominant-baseline="central">Next.js</text>
+<rect class="c-coral" x="534" y="172" width="94" height="26" rx="6" stroke-width="1"/><text class="ts" x="581" y="185" text-anchor="middle" dominant-baseline="central">ASP.NET Core</text>
+<g class="c-purple"><rect x="170" y="240" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="280" y="260" text-anchor="middle" dominant-baseline="central">CM server</text><text class="ts" x="280" y="278" text-anchor="middle" dominant-baseline="central">authoring, publishing</text></g>
+<g class="c-purple"><rect x="420" y="240" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="530" y="260" text-anchor="middle" dominant-baseline="central">CD servers</text><text class="ts" x="530" y="278" text-anchor="middle" dominant-baseline="central">Layout Service, GraphQL</text></g>
+<g class="c-gray"><rect x="170" y="340" width="96" height="44" rx="8" stroke-width="0.5"/><text class="th" x="218" y="362" text-anchor="middle" dominant-baseline="central">core DB</text></g>
+<g class="c-gray"><rect x="286" y="340" width="104" height="44" rx="8" stroke-width="0.5"/><text class="th" x="338" y="362" text-anchor="middle" dominant-baseline="central">master DB</text></g>
+<g class="c-gray"><rect x="420" y="334" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="510" y="354" text-anchor="middle" dominant-baseline="central">web DB</text><text class="ts" x="510" y="372" text-anchor="middle" dominant-baseline="central">published only</text></g>
+<line x1="280" y1="104" x2="280" y2="143" class="arr" marker-end="url(#arrow)"/>
+<line x1="530" y1="104" x2="530" y2="136" class="arr" marker-end="url(#arrow)"/>
+<line x1="280" y1="201" x2="280" y2="238" class="arr" marker-end="url(#arrow)"/>
+<line x1="530" y1="208" x2="530" y2="238" class="arr" marker-end="url(#arrow)"/>
+<line x1="218" y1="296" x2="218" y2="338" class="arr" marker-end="url(#arrow)"/>
+<line x1="338" y1="296" x2="338" y2="338" class="arr" marker-end="url(#arrow)"/>
+<line x1="510" y1="296" x2="510" y2="332" class="arr" marker-end="url(#arrow)"/>
+<line x1="390" y1="362" x2="418" y2="362" stroke="#D85A30" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="ts" x="404" y="334" text-anchor="middle" dominant-baseline="central">publish</text>
+<path d="M622 296 L622 426" fill="none" class="arr" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="170" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="225" y="452" text-anchor="middle" dominant-baseline="central">Reporting</text></g>
+<g class="c-purple"><rect x="290" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="345" y="452" text-anchor="middle" dominant-baseline="central">Processing</text></g>
+<g class="c-gray"><rect x="410" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="465" y="452" text-anchor="middle" dominant-baseline="central">xDB</text></g>
+<g class="c-purple"><rect x="530" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="585" y="452" text-anchor="middle" dominant-baseline="central">xConnect</text></g>
+<rect class="c-purple" x="40" y="508" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="62" y="515" dominant-baseline="central">Sitecore servers (you host)</text>
+<rect class="c-coral" x="250" y="508" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="272" y="515" dominant-baseline="central">Your code</text>
+<rect class="c-gray" x="360" y="508" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="382" y="515" dominant-baseline="central">People and data</text>
+</svg>
+`;
+const SVG_SAI=`<svg width="100%" viewBox="0 0 680 560" role="img"><title>SitecoreAI, by layer</title><desc>Authoring side run by Sitecore; delivery side with your rendering host and Experience Edge; publishing copies master to Edge; build and deploy row with GitHub, Deploy app, editing host and CLI.</desc>
+<defs><marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="280" y="30" text-anchor="middle" dominant-baseline="central">Authoring side (SaaS)</text>
+<text class="th" x="530" y="30" text-anchor="middle" dominant-baseline="central">Delivery side</text>
+<line x1="40" y1="122" x2="650" y2="122" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<line x1="40" y1="224" x2="650" y2="224" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<line x1="40" y1="320" x2="650" y2="320" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<line x1="40" y1="404" x2="650" y2="404" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3 4"/>
+<text class="ts" x="40" y="82" dominant-baseline="central">People</text>
+<text class="ts" x="40" y="173" dominant-baseline="central">Presentation</text>
+<text class="ts" x="40" y="268" dominant-baseline="central">Application</text>
+<text class="ts" x="40" y="362" dominant-baseline="central">Data</text>
+<text class="ts" x="40" y="446" dominant-baseline="central">Build and</text>
+<text class="ts" x="40" y="462" dominant-baseline="central">deploy</text>
+<g class="c-gray"><rect x="170" y="60" width="220" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="82" text-anchor="middle" dominant-baseline="central">Authors</text></g>
+<g class="c-gray"><rect x="420" y="60" width="220" height="44" rx="8" stroke-width="0.5"/><text class="th" x="530" y="82" text-anchor="middle" dominant-baseline="central">Visitors</text></g>
+<g class="c-purple"><rect x="170" y="145" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="280" y="165" text-anchor="middle" dominant-baseline="central">Sitecore UIs</text><text class="ts" x="280" y="183" text-anchor="middle" dominant-baseline="central">Page builder, Content Editor</text></g>
+<g class="c-coral"><rect x="420" y="138" width="220" height="70" rx="8" stroke-width="0.5"/><text class="th" x="530" y="156" text-anchor="middle" dominant-baseline="central">Rendering host</text></g>
+<rect class="c-coral" x="432" y="172" width="94" height="26" rx="6" stroke-width="0.5"/><text class="ts" x="479" y="185" text-anchor="middle" dominant-baseline="central">Next.js</text>
+<rect class="c-coral" x="534" y="172" width="94" height="26" rx="6" stroke-width="1"/><text class="ts" x="581" y="185" text-anchor="middle" dominant-baseline="central">ASP.NET Core</text>
+<g class="c-purple"><rect x="170" y="240" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="280" y="260" text-anchor="middle" dominant-baseline="central">SitecoreAI CM</text><text class="ts" x="280" y="278" text-anchor="middle" dominant-baseline="central">+ Preview API (drafts)</text></g>
+<g class="c-purple"><rect x="420" y="240" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="530" y="260" text-anchor="middle" dominant-baseline="central">Experience Edge</text><text class="ts" x="530" y="278" text-anchor="middle" dominant-baseline="central">Delivery GraphQL + CDN</text></g>
+<g class="c-gray"><rect x="170" y="340" width="96" height="44" rx="8" stroke-width="0.5"/><text class="th" x="218" y="362" text-anchor="middle" dominant-baseline="central">core DB</text></g>
+<g class="c-gray"><rect x="286" y="340" width="104" height="44" rx="8" stroke-width="0.5"/><text class="th" x="338" y="362" text-anchor="middle" dominant-baseline="central">master DB</text></g>
+<g class="c-gray"><rect x="420" y="334" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="530" y="354" text-anchor="middle" dominant-baseline="central">Edge content</text><text class="ts" x="530" y="372" text-anchor="middle" dominant-baseline="central">published only</text></g>
+<line x1="280" y1="104" x2="280" y2="143" class="arr" marker-end="url(#arrow2)"/>
+<line x1="530" y1="104" x2="530" y2="136" class="arr" marker-end="url(#arrow2)"/>
+<line x1="280" y1="201" x2="280" y2="238" class="arr" marker-end="url(#arrow2)"/>
+<line x1="530" y1="208" x2="530" y2="238" class="arr" marker-end="url(#arrow2)"/>
+<line x1="218" y1="296" x2="218" y2="338" class="arr" marker-end="url(#arrow2)"/>
+<line x1="338" y1="296" x2="338" y2="338" class="arr" marker-end="url(#arrow2)"/>
+<line x1="530" y1="296" x2="530" y2="332" class="arr" marker-end="url(#arrow2)"/>
+<line x1="390" y1="362" x2="418" y2="362" stroke="#D85A30" stroke-width="2" marker-end="url(#arrow2)"/>
+<text class="ts" x="404" y="334" text-anchor="middle" dominant-baseline="central">publish</text>
+<g class="c-gray"><rect x="170" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="225" y="452" text-anchor="middle" dominant-baseline="central">GitHub repo</text></g>
+<g class="c-purple"><rect x="300" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="355" y="452" text-anchor="middle" dominant-baseline="central">Deploy app</text></g>
+<g class="c-coral"><rect x="430" y="430" width="110" height="44" rx="8" stroke-width="0.5"/><text class="th" x="485" y="452" text-anchor="middle" dominant-baseline="central">Editing host</text></g>
+<g class="c-gray"><rect x="550" y="430" width="90" height="44" rx="8" stroke-width="0.5"/><text class="th" x="595" y="452" text-anchor="middle" dominant-baseline="central">CLI</text></g>
+<line x1="280" y1="452" x2="298" y2="452" class="arr" marker-end="url(#arrow2)"/>
+<line x1="410" y1="452" x2="428" y2="452" class="arr" marker-end="url(#arrow2)"/>
+<rect class="c-purple" x="40" y="508" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="62" y="515" dominant-baseline="central">Run by Sitecore (SaaS)</text>
+<rect class="c-coral" x="220" y="508" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="242" y="515" dominant-baseline="central">Your code</text>
+<rect class="c-gray" x="330" y="508" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="352" y="515" dominant-baseline="central">People, data, tools</text>
+</svg>
+`;
+const SVG_BFF=`<svg width="100%" viewBox="0 0 680 450" role="img"><title>SitecoreAI with a Next.js web app and a .NET content API for mobile</title><desc>CM publishes to Experience Edge. Next.js reads Edge directly for web visitors. A .NET content API reads Edge and other systems and serves the mobile app.</desc>
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-purple"><rect x="250" y="30" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="50" text-anchor="middle" dominant-baseline="central">SitecoreAI CM</text><text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">authors publish</text></g>
+<g class="c-purple"><rect x="250" y="120" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="140" text-anchor="middle" dominant-baseline="central">Experience Edge</text><text class="ts" x="340" y="158" text-anchor="middle" dominant-baseline="central">GraphQL + CDN</text></g>
+<g class="c-gray"><rect x="470" y="120" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="555" y="140" text-anchor="middle" dominant-baseline="central">Other systems</text><text class="ts" x="555" y="158" text-anchor="middle" dominant-baseline="central">flights, bookings</text></g>
+<g class="c-coral"><rect x="60" y="230" width="200" height="56" rx="8" stroke-width="0.5"/><text class="th" x="160" y="250" text-anchor="middle" dominant-baseline="central">Next.js web app</text><text class="ts" x="160" y="268" text-anchor="middle" dominant-baseline="central">layout query, editing</text></g>
+<g class="c-coral"><rect x="420" y="230" width="200" height="56" rx="8" stroke-width="0.5"/><text class="th" x="520" y="250" text-anchor="middle" dominant-baseline="central">.NET content API</text><text class="ts" x="520" y="268" text-anchor="middle" dominant-baseline="central">shape, merge, cache</text></g>
+<g class="c-gray"><rect x="60" y="340" width="200" height="44" rx="8" stroke-width="0.5"/><text class="th" x="160" y="362" text-anchor="middle" dominant-baseline="central">Web visitors</text></g>
+<g class="c-coral"><rect x="420" y="340" width="200" height="44" rx="8" stroke-width="0.5"/><text class="th" x="520" y="362" text-anchor="middle" dominant-baseline="central">Mobile app</text></g>
+<line x1="340" y1="86" x2="340" y2="118" class="arr" marker-end="url(#arrow3)"/>
+<path d="M290 176 L290 202 L160 202 L160 228" fill="none" class="arr" marker-end="url(#arrow3)"/>
+<path d="M390 176 L390 202 L480 202 L480 228" fill="none" class="arr" marker-end="url(#arrow3)"/>
+<line x1="555" y1="176" x2="555" y2="228" class="arr" marker-end="url(#arrow3)"/>
+<line x1="260" y1="258" x2="418" y2="258" class="arr" stroke-dasharray="4 3" marker-end="url(#arrow3)"/>
+<text class="ts" x="340" y="244" text-anchor="middle" dominant-baseline="central">flight data, optional</text>
+<line x1="160" y1="286" x2="160" y2="338" class="arr" marker-end="url(#arrow3)"/>
+<line x1="520" y1="286" x2="520" y2="338" class="arr" marker-end="url(#arrow3)"/>
+<rect class="c-purple" x="60" y="410" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="82" y="417" dominant-baseline="central">Sitecore SaaS</text>
+<rect class="c-coral" x="200" y="410" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="222" y="417" dominant-baseline="central">Your apps</text>
+<rect class="c-gray" x="310" y="410" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="332" y="417" dominant-baseline="central">Users, other systems</text>
+</svg>
+`;
+const SVG_CMP=`<svg width="100%" viewBox="0 0 680 600" role="img"><title>Next.js Content SDK vs ASP.NET Core SDK</title><desc>Capability comparison of the two rendering host SDKs for SitecoreAI.</desc>
+<text class="th" x="360" y="44" text-anchor="middle" dominant-baseline="central">Next.js + Content SDK</text><text class="th" x="550" y="44" text-anchor="middle" dominant-baseline="central">ASP.NET Core SDK</text>
+<text class="t" x="40" y="90" dominant-baseline="central">Headless layout JSON</text>
+<g class="c-teal"><rect x="270" y="70" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="90" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<g class="c-teal"><rect x="460" y="70" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="90" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<text class="t" x="40" y="138" dominant-baseline="central">C# models, Razor</text>
+<g class="c-gray"><rect x="270" y="118" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="138" text-anchor="middle" dominant-baseline="central">React instead</text></g>
+<g class="c-teal"><rect x="460" y="118" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="138" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<text class="t" x="40" y="186" dominant-baseline="central">Page builder editing</text>
+<g class="c-teal"><rect x="270" y="166" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="186" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<g class="c-coral"><rect x="460" y="166" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="186" text-anchor="middle" dominant-baseline="central">More setup, test it</text></g>
+<text class="t" x="40" y="234" dominant-baseline="central">Personalization, A/B</text>
+<g class="c-teal"><rect x="270" y="214" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="234" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<g class="c-coral"><rect x="460" y="214" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="234" text-anchor="middle" dominant-baseline="central">Build yourself</text></g>
+<text class="t" x="40" y="282" dominant-baseline="central">Analytics, tracking</text>
+<g class="c-teal"><rect x="270" y="262" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="282" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<g class="c-coral"><rect x="460" y="262" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="282" text-anchor="middle" dominant-baseline="central">Build yourself</text></g>
+<text class="t" x="40" y="330" dominant-baseline="central">Cloud SDK (Search, CDP)</text>
+<g class="c-teal"><rect x="270" y="310" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="330" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<g class="c-coral"><rect x="460" y="310" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="330" text-anchor="middle" dominant-baseline="central">Not available, use REST</text></g>
+<text class="t" x="40" y="378" dominant-baseline="central">Static pages, refresh</text>
+<g class="c-teal"><rect x="270" y="358" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="378" text-anchor="middle" dominant-baseline="central">SSG, revalidation</text></g>
+<g class="c-coral"><rect x="460" y="358" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="378" text-anchor="middle" dominant-baseline="central">Build caching yourself</text></g>
+<text class="t" x="40" y="426" dominant-baseline="central">Multisite routing</text>
+<g class="c-teal"><rect x="270" y="406" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="426" text-anchor="middle" dominant-baseline="central">Built in</text></g>
+<g class="c-coral"><rect x="460" y="406" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="426" text-anchor="middle" dominant-baseline="central">Wire up yourself</text></g>
+<text class="t" x="40" y="474" dominant-baseline="central">Hosting</text>
+<g class="c-teal"><rect x="270" y="454" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="474" text-anchor="middle" dominant-baseline="central">Vercel, Netlify</text></g>
+<g class="c-coral"><rect x="460" y="454" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="474" text-anchor="middle" dominant-baseline="central">You run it (Azure)</text></g>
+<text class="t" x="40" y="522" dominant-baseline="central">Samples, community</text>
+<g class="c-teal"><rect x="270" y="502" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="360" y="522" text-anchor="middle" dominant-baseline="central">Main path</text></g>
+<g class="c-coral"><rect x="460" y="502" width="180" height="40" rx="6" stroke-width="0.5"/><text class="ts" x="550" y="522" text-anchor="middle" dominant-baseline="central">Smaller</text></g>
+<rect class="c-teal" x="40" y="566" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="62" y="573" dominant-baseline="central">Comes with the SDK</text><rect class="c-coral" x="210" y="566" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="232" y="573" dominant-baseline="central">You build or run it</text><rect class="c-gray" x="370" y="566" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="392" y="573" dominant-baseline="central">Not applicable</text></svg>`;
+const layerSlide=(svg,L,start)=>[()=>`<div class="arch"><div class="dg">${svg}</div><div><p class="lead" style="margin-bottom:10px">Click a layer.</p><div class="row" id="ly">${L.map((l,i)=>`<button class="btn" data-i="${i}" style="min-height:38px;padding:6px 12px;font-size:14px">${l[0]}</button>`).join('')}</div><div class="panel" id="lyd" style="margin-top:12px;font-size:16px"></div></div></div>`,
+el=>{const show=i=>{$('#lyd',el).innerHTML=`<h3 style="font-size:20px;margin-bottom:8px">${L[i][0]}</h3>${L[i][1]}`;$$('#ly button',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i))};$$('#ly button',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(start||0)}];
+const XPL=[['People','<p style="margin:0">Two audiences, two sides of the system. <b>Authors</b> work behind the firewall on the authoring side. <b>Visitors</b> only ever touch the delivery side.</p>'],
+['Presentation','<p style="margin:0 0 8px"><b>Sitecore UIs</b> (Content Editor, Experience Editor) run on the CM server.</p><p style="margin:0">The <b>rendering host</b> is your own app that turns layout JSON into HTML: <b>Next.js</b> (JSS) or <b>ASP.NET Core</b> (Rendering SDK, since Sitecore 10). Classic MVC sites had no rendering host: the CD servers rendered HTML themselves.</p>'],
+['Application','<p style="margin:0 0 8px"><b>CM server</b>: authoring, workflow, publishing. Reads core and master.</p><p style="margin:0"><b>CD servers</b>: public, load-balanced. With headless they return layout JSON through the <b>Layout Service</b> or GraphQL. You install, patch and scale both.</p>'],
+['Data','<p style="margin:0 0 8px"><b>core</b>: Sitecore\'s own settings, users and roles. <b>master</b>: every version of every item, drafts included.</p><p style="margin:0"><b>web</b>: only published content. The orange <b>publish</b> arrow is the only way content crosses from authoring to delivery. Solr indexes (not drawn) sit beside these databases.</p>'],
+['XP only','<p style="margin:0">What makes XP more than XM: <b>xConnect</b> collects visitor interactions from CD, <b>xDB</b> stores them, <b>Processing</b> aggregates them and <b>Reporting</b> feeds analytics. This layer did <b>not</b> move to SitecoreAI.</p>']];
+const SAIL=[['People','<p style="margin:0">Same two audiences. Authors now sign in through the <b>Cloud Portal</b>; there is no firewall-protected CM server of your own.</p>'],
+['Presentation','<p style="margin:0 0 8px"><b>Page builder</b> and Content Editor are SaaS, run by Sitecore.</p><p style="margin:0">The <b>rendering host</b> is still your code, in the same place as in XP: <b>Next.js</b> with the Content SDK (the main path) or <b>ASP.NET Core</b> with the ASP.NET Core SDK.</p>'],
+['Application','<p style="margin:0 0 8px"><b>SitecoreAI CM</b>: authoring and publishing, plus the <b>Preview API</b> that returns saved drafts.</p><p style="margin:0"><b>Experience Edge</b> replaces the CD servers: a <b>Delivery GraphQL API</b> behind a CDN. You don\'t install, patch or scale it.</p>'],
+['Data','<p style="margin:0">core and master still exist inside the managed CM. <b>Edge content</b> plays the role of the web database: only what was published. Publishing now copies master to Edge.</p>'],
+['Build and deploy','<p style="margin:0">Your <b>GitHub repo</b> holds code and serialized items (YAML). The <b>Deploy app</b> builds it and creates the <b>editing host</b>, the copy of your app the Page builder uses to show pages while editing. The <b>CLI</b> pushes and pulls items (Session 4 lab).</p>']];
+add('Architecture','ARCHITECTURE · 1 OF 7','Sitecore XP (headless): the layers',...(()=>{const [b,i]=layerSlide(SVG_XP,XPL,0);return [b,
+``,i]})());
+add('Architecture','ARCHITECTURE · 2 OF 7','SitecoreAI: the same layers',...(()=>{const [b,i]=layerSlide(SVG_SAI,SAIL,2);return [b,
+``,i]})());
+add('Architecture','ARCHITECTURE · 3 OF 7','XP vs SitecoreAI, row by row',()=>`<div class="arch"><div><div class="row" style="margin-bottom:10px"><button class="btn on" data-v="xp">Sitecore XP</button><button class="btn" data-v="sai">SitecoreAI</button></div><div class="dg" id="cmpd"></div></div><div>${tbl([['Layer','XP','SitecoreAI'],['Presentation','Rendering host, your code','Same: Next.js or ASP.NET Core'],['Application','CD servers you host','Experience Edge, run by Sitecore'],['Data','web DB','Edge content: published only'],['Bottom row','xDB: visitor data','Your build and deploy pipeline'],['Who runs it','You (or Managed Cloud)','Sitecore, as SaaS']])}</div></div>`,
+``,
+el=>{const show=v=>{$('#cmpd',el).innerHTML=v==='xp'?SVG_XP:SVG_SAI;$$('[data-v]',el).forEach(b=>b.classList.toggle('on',b.dataset.v===v))};$$('[data-v]',el).forEach(b=>b.onclick=()=>show(b.dataset.v));show('xp')});
+add('Architecture','ARCHITECTURE · 4 OF 7','Why delivery only holds published content',()=>`<div class="grid2"><div style="display:grid;gap:10px">${[['Visitors can\'t see drafts','Delivery never reads master. Not even a bug or a guessed URL can show an unapproved page or price.'],['Workflow means something','Only versions in a final workflow state are published. Approval can\'t be bypassed.'],['Fast and small','master has every version in every language; web or Edge has one per language. Smaller data, faster pages, simpler caching.'],['Safer and easier to scale','Public servers hold only public content; authoring stays behind the firewall (XP) or inside Sitecore\'s SaaS.'],['Controlled releases','Authors save many times and publish once, when the page is ready.']].map(r=>`<div class="panel"><b>${r[0]}</b><div style="margin-top:4px;font-size:15px">${r[1]}</div></div>`).join('')}</div><div style="display:grid;gap:12px;align-content:start"><div class="col dk"><h3>Developer analogy</h3><p style="margin:0">master is your Git branch with every commit, including work in progress. web (or Edge) is what is deployed to production. You never serve your branch to customers.</p></div>${tbl([['','XP','SitecoreAI'],['Drafts','master','master (Preview API)'],['Published','web DB','Experience Edge (Delivery API)']])}</div></div>`,
+``);
+add('Architecture','ARCHITECTURE · 5 OF 7','One CMS, many channels: a .NET content API',()=>`<div class="arch"><div class="dg">${SVG_BFF}</div><div style="display:grid;gap:10px;align-content:start"><div class="panel"><b>Web</b>: Next.js reads Experience Edge <b>directly</b> for page layouts. That keeps the Page builder, the component map and personalization working.</div><div class="panel"><b>Mobile</b>: a <b>.NET content API</b> (backend-for-frontend) reads published content from Edge, merges it with flights and bookings, and returns mobile-friendly JSON.</div><div class="col dk"><h3>What the .NET layer is for</h3><ul><li>Flat, mobile-shaped data instead of page layouts</li><li>Merging Sitecore content with other systems</li><li>Keeping keys and credentials on the server</li><li>Caching, refreshed by an Edge webhook on publish</li><li>Keeping old app versions working</li></ul></div></div></div>`,
+``);
+add('Architecture','ARCHITECTURE · 6 OF 7','Why Next.js talks to Experience Edge directly',()=>cols('Through a .NET API, you lose',["Content SDK field helpers and component map: they expect Edge's layout JSON as it is","Page builder editing: SitecoreAI calls your Next.js editing host directly","Personalization and A/B tests: variants are picked by the SDK's middleware with Edge","Speed: an extra hop and an extra service that can fail","Simple refresh: two caches to clear in the right order after publishing"],'When the web app should call .NET',["Live fares, bookings, loyalty points: data Sitecore doesn't hold","Search across several systems","Anything that needs secrets or business rules on the server","Then: pages from Edge, extra data from .NET, side by side"]),
+``);
+add('Architecture','ARCHITECTURE · 7 OF 7','Rendering host: Next.js or ASP.NET Core?',()=>`<div class="arch"><div class="dg">${SVG_CMP}</div><div style="display:grid;gap:10px;align-content:start"><div class="panel"><b>Both work.</b> Sitecore recommends the Content SDK for JavaScript front ends and the ASP.NET Core SDK for ASP.NET Core apps. Both render the same layout JSON from Edge.</div><div class="panel"><b>What you lose with .NET</b>: personalization, analytics and the Cloud SDK come built into the Content SDK only; static generation, multisite routing and hosting become your work; fewer samples. Page builder editing needs more setup.</div><div class="col dk"><h3>Choose ASP.NET Core when</h3><ul><li>The team and platform are strongly .NET / Azure</li><li>You migrate an XP .NET headless solution</li><li>The site doesn't rely on personalization or A/B tests</li></ul><p style="margin:12px 0 0">Otherwise: Next.js is the safer default. .NET shines as the content API layer from slide 5.</p></div></div></div>`,
+``);
+
+add('Modeling','TEMPLATE TYPES','Five kinds of templates',()=>`<p class="lead">Click a kind.</p><div class="row" id="tk"></div><div class="grid2"><div class="panel" id="tkd" style="font-size:17px"></div><div class="mock"><div class="mh" id="tkx"></div><div style="padding:14px" id="tkf"></div></div></div>`,
+``,
+el=>{const K=[['Page template','An item with a URL. Has a layout (via standard values) and page-level fields.','Destination Page','Title · Intro · _Seo fields (inherited)'],['Datasource template','Content for one component, stored as its own item; no URL.','Promo','Heading · Text · Image · Link'],['Folder template','Organizes items; its standard values carry insert options.','Destination Folder','(no fields) · Insert options: Destination'],['Base template','A set of fields reused by many templates through inheritance. Never used to create items directly.','_Seo','Meta Title · Meta Description · Open Graph Image'],['Rendering parameters template','Defines settings an author can set per component placement.','Promo Parameters','Background (Droplist) · Hide CTA (Checkbox)']];
+$('#tk',el).innerHTML=K.map((k,i)=>`<button class="btn" data-i="${i}">${k[0]}</button>`).join('');
+const show=i=>{const k=K[i];$('#tkd',el).innerHTML=`<h3 style="font-size:24px;margin-bottom:8px">${k[0]}</h3><p style="margin:0">${k[1]}</p>`;$('#tkx',el).textContent='Example · '+k[2];$('#tkf',el).textContent=k[3];$$('#tk button',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i))};$$('#tk button',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0)});
+add('Modeling','INHERITANCE','Compose templates from base templates',()=>`<p class="lead">Tick base templates for <b>Destination Page</b> and watch its fields.</p><div class="grid2"><div style="display:grid;gap:8px" id="bt"></div><div class="mock"><div class="mh">Destination Page · all fields</div><div style="padding:14px" id="btf"></div></div></div><p class="msg" id="btm"></p>`,
+``,
+el=>{const B={'_Seo':['Meta Title','Meta Description'],'_Navigation':['Navigation Title','Hide In Navigation'],'_Hero':['Hero Image','Hero Heading'],'_Social':['Open Graph Image','Meta Description']};const own=['Name','Summary','Description'];
+$('#bt',el).innerHTML=Object.keys(B).map(k=>`<label class="panel row" style="cursor:pointer"><input type="checkbox" value="${k}" ${k==='_Seo'?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)"><b>${k}</b><span style="color:var(--mute);font-size:14px">${B[k].join(', ')}</span></label>`).join('');
+const r=()=>{const sel=$$('#bt input:checked',el).map(i=>i.value);const all=[];own.forEach(f=>all.push([f,'own']));sel.forEach(k=>B[k].forEach(f=>all.push([f,k])));const names=all.map(a=>a[0]);const dup=[...new Set(names.filter((n,i)=>names.indexOf(n)!==i))];
+$('#btf',el).innerHTML=all.map(a=>`<div style="padding:4px 0;${dup.includes(a[0])?'color:var(--bad);font-weight:600':''}">${a[0]} <span class="chip">${a[1]==='own'?'own field':'from '+a[1]}</span></div>`).join('');
+const m=$('#btm',el);m.textContent=dup.length?`✗ "${dup.join(', ')}" comes from two base templates: rename one or create a smaller shared base.`:`✓ ${all.length} fields, no clashes.`;m.className='msg '+(dup.length?'bad':'ok')};
+$$('#bt input',el).forEach(i=>i.onchange=r);r()});
+add('Modeling','REFERENCE FIELDS','Which reference field, and what source?',()=>`<p class="lead">Answer two questions.</p><div class="grid2"><div class="panel"><b>How many items can it point to?</b><div class="row" style="margin:8px 0 14px"><button class="btn on" data-n="1">One</button><button class="btn" data-n="m">Many</button></div><b>Where are the options?</b><div class="row" style="margin-top:8px"><button class="btn on" data-w="flat">One flat folder</button><button class="btn" data-w="tree">A tree of folders</button><button class="btn" data-w="many">Hundreds of items</button></div></div><div class="panel dk" id="rf" style="font-size:18px"></div></div>${tbl([['Field type','Stores','Typical source'],['Droplink','One item ID','A folder path: /sitecore/content/mona/falcon-mona/Data/Regions'],['Droptree','One item ID, picked from a tree','A root path'],['Multilist','Several IDs, from one folder\'s children','A folder path'],['Treelist','Several IDs, picked from a tree','A root path, optionally with filters'],['Multilist with Search','Several IDs, found by search','Search parameters such as template']])}`,
+``,
+el=>{let n='1',w='flat';const R={'1flat':'Droplink: a dropdown of the folder\'s children.','1tree':'Droptree: pick one item from a tree.','1many':'Droptree with a narrow root, or Droplink on a smaller folder.','mflat':'Multilist: move items from left to right.','mtree':'Treelist: tick items in a tree.','mmany':'Multilist with Search: find items by searching.'};
+const r=()=>{$('#rf',el).innerHTML=`<span class="chip">Use</span><p style="margin:10px 0 0">${R[n+w]}</p><p style="margin:10px 0 0;font-size:15px;color:#c9c3ba">Example: Destination → Region is "one, flat folder" → Droplink with Source <code>/sitecore/content/mona/falcon-mona/Data/Regions</code></p>`;$$('[data-n]',el).forEach(b=>b.classList.toggle('on',b.dataset.n===n));$$('[data-w]',el).forEach(b=>b.classList.toggle('on',b.dataset.w===w))};
+$$('[data-n]',el).forEach(b=>b.onclick=()=>{n=b.dataset.n;r()});$$('[data-w]',el).forEach(b=>b.onclick=()=>{w=b.dataset.w;r()});r()});
+add('Modeling','STANDARD VALUES','Tokens fill fields when an item is created',()=>`<p class="lead">Type a new item name and see what each token becomes.</p><div class="grid2"><div class="panel"><label><b>New item name</b><input id="tn" value="Riyadh" style="display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;font:16px 'Red Hat Text',sans-serif;background:var(--card);color:var(--ink)"></label><p style="margin:12px 0 0;color:var(--mute)">Created under <code>Data/Destinations</code></p></div><div id="tk2"></div></div>`,
+``,
+el=>{const r=()=>{const n=$('#tn',el).value||'(empty)';const now=new Date();const d=now.toISOString().slice(0,10).replace(/-/g,'');
+$('#tk2',el).innerHTML=tbl([['Token','Becomes'],['$name',n],['$parentname','Destinations'],['$id','{new item ID}'],['$parentid','{ID of Destinations}'],['$date',d],['$time','the creation time'],['$now',d+'T…, date and time']])};$('#tn',el).oninput=r;r()});
+add('Modeling','BRANCH TEMPLATES','Create a whole structure in one click',()=>`<div class="grid2"><div class="mock"><div class="mh">Branch · Destination Page Branch</div><div style="padding:14px;font-family:'Red Hat Mono',ui-monospace,monospace;font-size:14px;line-height:1.9">$name <span class="chip">Destination Page</span><br>&nbsp;&nbsp;└ Data <span class="chip">Folder</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ $name hero <span class="chip">Hero</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ $name FAQ <span class="chip">FAQ</span></div></div><div><label class="panel row"><b>Insert from branch, name:</b><input id="bn" value="Riyadh" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font:16px 'Red Hat Text',sans-serif;background:var(--card);color:var(--ink)"></label><div class="mock" style="margin-top:10px"><div class="mh">Result in the content tree</div><div style="padding:14px;font-family:'Red Hat Mono',ui-monospace,monospace;font-size:14px;line-height:1.9" id="bo"></div></div></div></div><p class="lead">A branch creates the starting structure. It does not keep pages in sync afterwards.</p>`,
+``,
+el=>{const r=()=>{const n=$('#bn',el).value||'(name)';$('#bo',el).innerHTML=`${esc(n)}<br>&nbsp;&nbsp;└ Data<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ ${esc(n)} hero<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ ${esc(n)} FAQ`};$('#bn',el).oninput=r;r()});
+add('Modeling','VALIDATION','Stop bad data at the door',()=>`<p class="lead">Airport Code field · Validation: <code>^[A-Z]{3}$</code> · Validation Text: "Use a 3-letter IATA code".</p><div class="grid2"><div class="panel"><label><b>Airport Code</b><input id="ac" value="RUH" style="display:block;width:100%;margin-top:8px;padding:10px;border:2px solid var(--line);border-radius:10px;font:16px 'Red Hat Mono',monospace;background:var(--card);color:var(--ink)"></label><p class="msg" id="acm" style="margin:10px 0 0"></p><div class="row" style="margin-top:10px">${['RUH','ruh','RU','Riyadh','JED'].map(v=>`<button class="btn" data-v="${v}" style="min-height:38px;padding:6px 12px">${v}</button>`).join('')}</div></div>${tbl([['Option','Where','Use'],['Validation (regex)','Template field item, Data section','Format rules: codes, slugs'],['Validation Text','Same field item','The message authors see'],['Required field validator','Field item → Validation Rules','Must not be empty'],['Max length validator','Field item → Validation Rules','Short titles, SEO fields']])}</div>`,
+``,
+el=>{const re=/^[A-Z]{3}$/;const r=()=>{const v=$('#ac',el).value;const ok=re.test(v);const m=$('#acm',el);m.textContent=ok?'✓ Valid':'✗ Use a 3-letter IATA code';m.className='msg '+(ok?'ok':'bad');$('#ac',el).style.borderColor=ok?'var(--ok)':'var(--bad)'};$('#ac',el).oninput=r;$$('[data-v]',el).forEach(b=>b.onclick=()=>{$('#ac',el).value=b.dataset.v;r()});r()});
+add('Modeling','THE FALCON AIR MODEL','Our content model',()=>`<p class="lead">Click an entity: its fields and references.</p><div class="grid3" id="em"></div><div class="panel" id="emd" style="font-size:17px"></div>`,
+``,
+el=>{const E=[['Region','Data/Regions',['Name'],[]],['Airport','Data/Airports',['Name','Code (shared, validated)','City'],['Region → Region (Droplink)']],['Destination','Data/Destinations',['Name','Summary','Description','Hero Image','From Price (shared)','Airport Code (shared)'],['Region → Region (Droplink)','Airport → Airport (Droplink)']],['Offer','Data/Offers',['Title','Discount %','Valid Until (Date)'],['Destination → Destination (Droplink)']],['Destination Page','Home/Destinations/*',['Title','Intro','+ _Seo fields'],['Destination → Destination (Droplink)','Related Offers → Offer (Multilist)']],['_Seo','Base template',['Meta Title','Meta Description'],['inherited by every page template']]];
+$('#em',el).innerHTML=E.map((e,i)=>`<button class="nest" data-i="${i}"><b style="font:700 19px 'Red Hat Display',system-ui,sans-serif">${e[0]}</b><div style="font-size:13px;color:var(--mute);margin-top:4px">${e[1]}</div></button>`).join('');
+const show=i=>{const e=E[i];$('#emd',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${e[0]} <span class="chip">${e[1]}</span></h3><p style="margin:0 0 6px"><b>Fields:</b> ${e[2].join(' · ')}</p><p style="margin:0"><b>References:</b> ${e[3].length?e[3].join(' · '):'none'}</p>`;$$('#em .nest',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i))};$$('#em .nest',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(2)});
+add('Modeling','RULES OF THUMB','Modeling do\'s and don\'ts',()=>cols('Do',["Name fields by meaning: Summary, Hero Image","Small base templates, combined by inheritance","Reference shared things (Region, Airport) instead of retyping them","Set Source on every reference field","Decide shared / unversioned / versioned per field, up front","Insert options and standard values on every template"],'Avoid',["One giant template with 40 fields","Fields named after a position: \"Left Text 2\"","Copy-pasting the same field into many templates","Reference fields that browse the whole tree","Changing a field's storage after content exists","Content items with no clear home in the tree"]),
+``);
+add('Modeling','MODELING','Study references',()=>refs([['Configure standard values','https://doc.sitecore.com/sai/en/developers/sitecoreai/configure-standard-values.html'],['Assign or copy insert options','https://doc.sitecore.com/sai/en/developers/sitecoreai/assign-or-copy-insert-options.html'],['The structure of the Standard template','https://doc.sitecore.com/sai/en/developers/sitecoreai/the-structure-of-the-standard-template.html'],['SitecoreAI glossary','https://doc.sitecore.com/sai/en/developers/sitecoreai/sitecoreai-glossary.html']]),
+``);
+
+add('Serialization','SERIALIZATION','Why put Sitecore items in Git?',()=>cols('Without serialization',["Templates exist only in one environment's database","Recreate them by hand in every environment","No history: who changed this field, and why?","No review before a model change goes live"],'With serialization (SCS)',["Items are saved as YAML files in your repository","Push the same model to any environment","Git history and blame for every template","Model changes reviewed in pull requests, deployed by the pipeline"]),
+``);
+add('Serialization','HOW IT WORKS','Sitecore ⇄ YAML ⇄ Git',()=>`<div class="row"><button class="btn pri" id="sn">Next step</button><button class="btn" id="sr">Reset</button></div><div class="flow" id="sf"></div><div class="panel" id="sd2" style="font-size:18px;min-height:80px"></div>`,
+``,
+el=>{const N=[['SitecoreAI','academy-dev'],['YAML files','authoring/items'],['Git','your branch'],['Pull request','review'],['Other environment','push / deploy']];const D=['You change a template in Content Editor.','dotnet sitecore ser pull writes the changed items as YAML files.','git add and git commit: the change is now in your branch history.','You open a pull request; an instructor reviews the YAML diff.','After merge, ser push (or the deployment pipeline) writes the same items into another environment.'];
+$('#sf',el).innerHTML=N.map((n,i)=>`${i?'<span class="arrow">→</span>':''}<div class="node" data-i="${i}">${n[0]}<small>${n[1]}</small></div>`).join('');let k=-1;
+const r=()=>{$$('#sf .node',el).forEach(n=>n.classList.toggle('on',+n.dataset.i<=k));$('#sd2',el).textContent=k<0?'Press Next step.':(k+1)+'. '+D[k]};$('#sn',el).onclick=()=>{k=Math.min(4,k+1);r()};$('#sr',el).onclick=()=>{k=-1;r()};r()});
+add('Serialization','PROJECT FILES','sitecore.json and a module file',()=>`<div class="grid2"><div><b>sitecore.json</b> <span class="chip">project root</span>${codeb(['{','  "$schema": "./.sitecore/schemas/RootConfigurationFile.schema.json",','  "modules": [ "authoring/*.module.json" ],','  "serialization": {','    "defaultMaxRelativeItemPathLength": 100,','    "defaultModuleRelativeSerializationPath": "items"','  }','}'].join('\n'))}</div><div><b>authoring/mona.module.json</b>${codeb(['{','  "namespace": "Students.Mona",','  "items": {','    "includes": [','      {','        "name": "templates",','        "path": "/sitecore/templates/Project/mona"','      },','      {','        "name": "content",','        "path": "/sitecore/content/mona/falcon-mona/Data"','      }','    ]','  }','}'].join('\n'))}</div></div><p class="lead">Each include is a subtree. Only paths you include are ever pulled or pushed, so in our shared environment you include <b>only your own paths</b>.</p>`,
+``);
+add('Serialization','SCOPE AND PUSH RULES','Control exactly what an include touches',()=>`<div class="grid2"><div class="panel"><b>scope</b><div class="row" style="margin:8px 0 14px" id="sc"></div><b>allowedPushOperations</b><div class="row" style="margin-top:8px" id="po"></div><pre class="code" id="inc" style="margin-top:14px"></pre></div><div class="mock"><div class="mh">/sitecore/templates/Project/mona</div><div style="padding:14px;font-family:'Red Hat Mono',ui-monospace,monospace;font-size:14px;line-height:1.9" id="tr"></div><p class="msg" id="pm2" style="padding:0 14px 14px;margin:0"></p></div></div>`,
+``,
+el=>{const SC={'SingleItem':[0],'ItemAndChildren':[0,1,3],'ItemAndDescendants':[0,1,2,3,4],'DescendantsOnly':[1,2,3,4]};const PO={'CreateOnly':'Push creates missing items; never changes or deletes existing ones.','CreateAndUpdate':'Push creates and updates items; never deletes.','CreateUpdateAndDelete':'Push makes Sitecore match disk exactly: items missing on disk are deleted in Sitecore.'};
+const T=['mona','├ Destination','│ └ __Standard Values','├ Destination Folder','│ └ __Standard Values'];let s='ItemAndDescendants',p='CreateUpdateAndDelete';
+$('#sc',el).innerHTML=Object.keys(SC).map(k=>`<button class="btn" data-s="${k}" style="min-height:38px;padding:6px 10px;font-size:14px">${k}</button>`).join('');$('#po',el).innerHTML=Object.keys(PO).map(k=>`<button class="btn" data-p="${k}" style="min-height:38px;padding:6px 10px;font-size:14px">${k}</button>`).join('');
+const r=()=>{$('#tr',el).innerHTML=T.map((t,i)=>`<div style="${SC[s].includes(i)?'color:var(--acc);font-weight:600':'opacity:.35'}">${t}</div>`).join('');$('#pm2',el).textContent=PO[p];$('#pm2',el).className='msg '+(p==='CreateUpdateAndDelete'?'bad':'ok');
+$('#inc',el).textContent=JSON.stringify({name:'templates',path:'/sitecore/templates/Project/mona',scope:s,allowedPushOperations:p},null,2);$$('[data-s]',el).forEach(b=>b.classList.toggle('on',b.dataset.s===s));$$('[data-p]',el).forEach(b=>b.classList.toggle('on',b.dataset.p===p))};
+$$('[data-s]',el).forEach(b=>b.onclick=()=>{s=b.dataset.s;r()});$$('[data-p]',el).forEach(b=>b.onclick=()=>{p=b.dataset.p;r()});r()});
+add('Serialization','THE COMMANDS','Sitecore CLI commands you need today',()=>tbl([['Command','What it does'],['<code>dotnet tool restore</code>','Installs the CLI version pinned in the repo\'s tool manifest'],['<code>dotnet sitecore cloud login</code>','Signs you in with your Cloud Portal account (opens the browser)'],['<code>dotnet sitecore cloud environment connect --environment-id &lt;id&gt; --allow-write</code>','Connects the CLI to academy-dev and allows push'],['<code>dotnet sitecore ser info</code>','Shows your modules and which paths they include'],['<code>dotnet sitecore ser pull -n &lt;env&gt;</code>','Sitecore → YAML files'],['<code>dotnet sitecore ser push -n &lt;env&gt;</code>','YAML files → Sitecore'],['<code>dotnet sitecore ser validate</code>','Checks the YAML files for problems'],['<code>dotnet sitecore ser explain -p &lt;path&gt;</code>','Tells you which include (if any) covers an item path']]),
+``);
+add('Serialization','WHAT A YAML ITEM LOOKS LIKE','One template, on disk',()=>`<div class="grid2">${codeb(['---','ID: "6f1c2a9e-0b3d-4c55-9a8e-2d1f7b3c4e5a"','Parent: "3d9b1f40-7c2e-4a1b-8f60-1a2b3c4d5e6f"','Template: "ab86861a-6030-46c5-b394-e8f99e8b87db"','Path: "/sitecore/templates/Project/mona/Destination"','SharedFields:','- ID: "12c33f3f-86c5-43a5-aeb4-5598cec45116"','  Hint: __Base template','  Value: "{1930BBEB-7805-471A-A3BE-4858AC7CF696}"','Languages:','- Language: en','  Versions:','  - Version: 1','    Fields:','    - ID: "25bed78c-4957-4165-998a-ca1b52f67497"','      Hint: __Created','      Value: 20261128T100000Z'].join('\n'))}<div class="panel" style="font-size:16px"><p style="margin:0 0 8px"><b>ID</b>: the item's identity; never edit it by hand.</p><p style="margin:0 0 8px"><b>Template</b>: this item is a template (the "Template" template).</p><p style="margin:0 0 8px"><b>SharedFields</b>: here, the base template = Standard template.</p><p style="margin:0 0 8px"><b>Languages › Versions</b>: versioned fields per language.</p><p style="margin:0"><span class="chip">Review tip</span> In a PR, read the <b>Hint</b> lines: they name each field.</p></div></div>`,
+``);
+add('Serialization','GIT WORKFLOW','Branch, commit, pull request',()=>`<div class="grid2"><div>${steps(["git checkout -b session-04","Change things in Sitecore, then dotnet sitecore ser pull","git status → review the YAML that changed","git add . && git commit -m \"Add Region and Airport templates\"","git push -u origin session-04","Open a pull request to main, both instructors as reviewers"])}</div><div class="col dk"><h3>PR checklist</h3><ul><li>Only paths under your own name changed</li><li>Screenshot of the template in Content Editor</li><li>What you built, in two lines</li><li>What you're unsure about</li><li><code>ser validate</code> passes</li></ul></div></div>`,
+``);
+add('Serialization','SERIALIZATION','Study references',()=>refs([['Install the Sitecore CLI','https://doc.sitecore.com/sai/en/developers/sitecoreai/sitecore-command-line-interface/install-and-setup-sitecore-cli/install-sitecore-command-line-interface.html'],['Synchronize items with the Sitecore CLI (login, connect, serialize)','https://doc.sitecore.com/sai/en/developers/sitecoreai/sitecore-command-line-interface/synchronize-items-between-remote-and-local-sitecoreai-instances-with-the-sitecore-cli.html'],['Sitecore CLI command reference','https://doc.sitecore.com/sai/en/developers/sitecoreai/sitecore-command-line-interface/sitecore-cli-command-reference.html'],['The cloud login command','https://doc.sitecore.com/sai/en/developers/sitecoreai/sitecore-command-line-interface/sitecore-cli-command-reference/the-cli-cloud-command/the-cloud-login-command.html']]),
+``);
+/* ---------- engine ---------- */
+let cur=0,notesOn=false;const NOTES=!!$('#notes');
+const secs=[...new Set(S.map(x=>x.sec))];
+$('#secs').innerHTML=secs.map(x=>`<button data-s="${x}">${x}</button>`).join('');
+$$('#secs [data-s]').forEach(b=>b.onclick=()=>go(S.findIndex(x=>x.sec===b.dataset.s)));
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur],st=$('#stage');
+ st.className='slide'+(cur===0?' cover':'');st.innerHTML=(s.lab&&cur?`<div class="lab">${s.lab}</div>`:'')+(s.title?`<h2>${s.title}</h2>`:'')+s.body();
+ try{s.init&&s.init(st)}catch(e){console.error(e)}
+ $$('.copy',st).forEach(b=>b.onclick=()=>{const t=decodeURIComponent(b.nextElementSibling.dataset.code);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}});
+ if(NOTES)$('#notes').innerHTML=`<h3>Speaker notes · slide ${cur+1}</h3>`+s.notes.replace(/</g,'&lt;');
+ $('#count').textContent=(cur+1)+' / '+S.length;$('#prog').style.width=((cur+1)/S.length*100)+'%';
+ $('#prev').disabled=cur===0;$('#next').disabled=cur===S.length-1;
+ $$('#secs [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s.sec));
+ const h='s'+(cur+1);if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);window.scrollTo({top:0})};
+const setNotes=v=>{if(!NOTES)return;notesOn=v;$('#notes').hidden=!v;$('#main').classList.toggle('notes-open',v);$('#notesBtn').classList.toggle('on',v);$('#notesBtn').setAttribute('aria-pressed',v)};
+if(NOTES)$('#notesBtn').onclick=()=>setNotes(!notesOn);
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);if(NOTES&&(e.key==='n'||e.key==='N'))setNotes(!notesOn)});
+const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?+m[1]-1:0};
+window.addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)go(i)});
+go(fromHash());
+}
+</script>
+</body>
+</html>

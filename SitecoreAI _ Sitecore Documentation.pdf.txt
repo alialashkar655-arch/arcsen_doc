@@ -1,0 +1,132 @@
+SitecoreAI documentation for business users
+SitecoreAI
+Copy page
+SitecoreAI is Sitecore's unified, enterprise-grade digital experience platform. It connects content, data,
+personalization, optimization, and AI to help marketing teams create, deliver, and continuously improve digital
+experiences.
+SitecoreAI brings together four main capabilities: SitecoreAI CMS, SitecoreAI DAM, Conversion optimization,
+and MarketingIQ. Together, they support the marketing lifecycle, from content planning and asset
+management to experience delivery, optimization, and AI-powered marketing intelligence.
+AI capabilities are integrated throughout SitecoreAI to help teams create content, automate repetitive tasks,
+and coordinate marketing activities. Shared brand context, permissions, and approval processes help keep AIassisted work aligned with brand standards while maintaining human oversight.
+What you can do with SitecoreAI
+With SitecoreAI, marketing teams can:
+Build and manage websites, create content, and publish digital experiences across channels.
+Organize, manage, and reuse approved digital assets.
+Understand visitor behavior, build audiences, and personalize experiences.
+Run experiments, optimize search, and analyze performance to improve conversion.
+Identify market opportunities and monitor how AI platforms represent their brand.
+Plan content, organize campaigns, and coordinate delivery through briefs, deliverables, and tasks.
+Use AI assistants and agents to create content and automate multi-step tasks.
+Extend SitecoreAI with apps, integrations, APIs, MCP, and custom agents.
+Main capabilities
+SitecoreAI includes four main capabilities, each supporting a different part of the marketing lifecycle.
+Users Developers EN
+12/20/26, 2:47 AM SitecoreAI | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/sitecoreai.html 1/4
+
+For an overview of the main areas in SitecoreAI, see Navigating the interface.
+Conversion optimization is being rolled out in phases and might not yet be available in your organization.
+Who SitecoreAI is for
+SitecoreAI is for marketers and marketing teams, supported by developers who build, integrate, and extend
+digital experiences.
+Common user groups include:
+Strategists and campaign managers identify market opportunities, plan campaigns, coordinate work, and
+use insights to guide marketing decisions.
+Content authors and designers create and manage content, build digital experiences, and use AI-assisted
+tools to produce on-brand materials.
+Digital asset managers organize and maintain digital assets so teams can find and reuse approved
+materials.
+Analysts and optimization specialists use audience, behavioral, and performance data to understand
+results, personalize experiences, and identify opportunities for improvement.
+Capability What it does Learn more
+SitecoreAI
+CMS
+Build and manage digital experiences, create and publish
+pages, and visualize and test components and forms. Plan
+content using briefs, campaigns, deliverables, and tasks to
+coordinate delivery.
+Build digital
+experiences, Page
+builder, Design studio,
+and Plan content
+SitecoreAI
+DAM
+Manage, govern, find, and reuse digital assets in a
+centralized library, with tools for review, collaboration,
+metadata, taxonomy, and digital rights.
+Centralized asset
+library
+Conversion
+optimization
+Bring together audience insights, personalization, A/B/n
+testing, analytics, and search to understand visitors, deliver
+relevant experiences, and improve performance.
+Optimization in
+SitecoreAI
+MarketingIQ Connect brand and business knowledge with market
+insights and AI agent orchestration. Investigate market
+signals through guided experiences, understand AI visibility
+with Scrunch, and work with agents in Agentic studio or
+through compatible external AI assistants using MarketingIQ
+MCP.
+Sitecore MarketingIQ
+12/20/26, 2:47 AM SitecoreAI | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/sitecoreai.html 2/4
+
+Developers build digital experiences, integrate SitecoreAI with other systems, and extend the platform
+with custom applications and capabilities.
+SitecoreAI in practice
+Marketing teams often work across separate tools for campaign planning, content creation, asset management,
+audience insights, personalization, and performance analysis. Moving between these tools can require repeated
+instructions, manual coordination, and additional review.
+SitecoreAI connects these activities through integrated capabilities and workflows. For example, a marketer can
+investigate a market signal in MarketingIQ, approve a response plan, and use AI agents to prepare briefs or
+draft website content. The team can then review and publish page changes through SitecoreAI CMS and use
+Conversion optimization to understand how visitors interact with the experience and identify further
+improvements.
+If you have suggestions for improving this article, let us know! Feedback
+Activity Traditional approach SitecoreAI approach
+Content creation and
+delivery
+Content is created, adapted, and
+published through separate
+processes.
+Create, manage, reuse, and publish
+content through SitecoreAI CMS,
+supported by AI-assisted workflows.
+Digital asset
+management
+Assets are stored across different
+locations, making approved
+materials difficult to find and reuse.
+Organize, manage, and reuse approved
+digital assets through SitecoreAI DAM.
+Personalization and
+optimization
+Personalization, experimentation,
+search, and performance analysis
+are managed separately.
+Use Conversion optimization to
+understand audiences, tailor
+experiences, run tests, improve search,
+and measure performance.
+Marketing
+intelligence and
+orchestration
+Market research, campaign
+planning, AI-assisted work, and
+approvals happen across separate
+tools.
+Use MarketingIQ to investigate market
+signals, apply brand context, and
+coordinate work across AI agents and
+people.
+12/20/26, 2:47 AM SitecoreAI | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/sitecoreai.html 3/4
+
+Privacy policy Sitecore Trust Center Terms of use
+© Copyright 2026, Sitecore A/S or a Sitecore affiliated company.
+All rights reserved.
+12/20/26, 2:47 AM SitecoreAI | Sitecore Documentation
+https://doc.sitecore.com/sai/en/users/sitecoreai/sitecoreai.html 4/4

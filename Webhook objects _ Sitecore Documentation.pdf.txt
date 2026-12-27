@@ -1,0 +1,203 @@
+Webhook objects
+Webhook objects
+Copy page
+A webhook is a way for a service to provide other applications with real-time information. Webhooks trigger
+external builds of consuming applications when a publishing operation is complete.
+This topic describes the various JSON objects used within the webhooks endpoint of the Edge Admin API.
+Automatic deactivation of failed webhooks
+Sitecore regularly monitors the status of webhook execution and automatically disables a webhook that fails
+more than 10 consecutive attempts. A webhook is considered failed if it is doesn't respond within 30 seconds
+or less.
+When a webhook is executed, the result is logged in the lastRuns property. If the execution fails:
+1. The system retrieves the previous execution results and checks if the past 9 executions have also failed.
+2. If they have, the disabled property is set to true , thereby disabling the webhook.
+3. A message is added to the lastRuns property that indicates that the webhook is disabled: The webhook has
+failed the past 10 consecutive executions and is now disabled .
+After you address the reasons for the webhook failure and ensure it can be handled properly on your end, you
+can manually restart it by sending a PUT request to the /webhooks/{id} endpoint and set the disabled
+property to false , as shown in the following example:
+Users Developers EN
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 1/7
+
+WebhookEdit
+The properties used to create or update a webhook, when calling the CreateWebhook or UpdateWebhook Admin
+endpoints.
+Example:
+1 {
+2 "tenantId": "kgo-tenant",
+3 "label": "kgo webhook",
+4 "uri": "https://www.sitecore.com/",
+5 "method": "GET",
+6 "headers": {
+7 "x-header": "foo"
+8 },
+9 "disabled": false
+10 }
+Name Type Description
+label string Describes the purpose of the webhook.
+uri Uri The URI to make the web request to.
+method string The HTTP method to use when making the web request. Must be GET or
+POST .
+headers object Custom headers to send when making the web request. Commonly used for
+authentication.
+body string The body to post when making the web request. Only populated if
+ExecutionMode is OnEnd .
+bodyInclude string Additional JSON object to include in the body of the webhook request. Only
+populated if ExecutionMode is OnUpdate . This field must be a valid JSON
+object.
+createdBy string The name of the user who created the webhook.
+executionMode string Determines how the webhook is executed. Must be one of the following
+options: OnEnd , OnUpdate .
+1 {
+2 "label": "My new webhook",
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 2/7
+
+Webhook
+Describes the webhook.
+3 "uri": "https://www.mysite.com/hooks/edge-hook",
+4 "method": "POST",
+5 "headers": {
+6 "x-header": "bar"
+7 },
+8 "body": "{\"rebuild\":\"true\"}",
+9 "createdBy": "anco",
+10 "executionMode": "OnEnd"
+11 }
+
+
+Name Type Description
+id string The identifier for this webhook.
+tenantId string The ID of the tenant this webhook belongs to.
+label string Describes the purpose of the webhook.
+uri Uri The URI to make the web request to.
+method string The HTTP method to use when making the web request. Must be
+GET or POST .
+headers object Custom headers to send when making the web request.
+Commonly used for authentication.
+body string The body to post when making the web request. Only populated if
+ExecutionMode is OnEnd .
+bodyInclude string An additional JSON object to include in the body of the webhook
+request. Can only be populated if ExecutionMode is OnUpdate . This
+field must be a valid JSON object.
+createdBy string The name of the user who created the webhook.
+created DateTimeOffset The timestamp when the webhook was created.
+executionMode string Determines how the webhook is executed. Must be one of the
+following options: OnEnd , OnUpdate .
+lastRuns array of objects The results of the latest executions of the webhook. The following
+table describes the lastRuns object.
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 3/7
+
+The lastRuns object
+The lastRuns object can contain the following fields:
+Example:
+EntityUpdate
+Name Type Description
+timestamp DateTimeOffset The timestamp when the execution log was created.
+success Boolean Indicates whether the webhook ran successfully.
+message string In case the webhook failed, the error message.
+1 {
+2 "id": "5678",
+3 "tenantId": "acme-corp",
+4 "label": "webhook 29",
+5 "uri": "https://www.acme.com/hooks/edge-hook",
+6 "method": "POST",
+7 "headers": {
+8 "x-header": "bar"
+9 },
+10 "body": "{"rebuild\":\"true\"}",
+11 "createdBy": "anco",
+12 "created": "2021-03-26T10:44:04.6107312+00:00",
+13 "executionMode": "OnEnd",
+14 "lastRuns": [
+15 {
+16 "timestamp": "2024-05-16T10:10:53.825Z",
+17 "success": true
+18 },
+19 {
+20 "timestamp": "2024-05-30T09:50:53.2134315+00:00",
+21 "success": false,
+22 "message": "Internal service error"
+23 }
+24 ],
+25 "disabled": false
+26 }
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 4/7
+
+Describes an entity that was updated and caused the webhook execution.
+Example:
+WebHookRequest
+The body of a request made to a webhook endpoint that uses the OnUpdate execution mode.
+Name Type Description
+identifier string The identifier of the entity.
+entity_definition string The definition of the entity. Only populated for an update operation. The
+possible values are:
+Item
+MediaItem
+ItemTemplate
+ItemTemplateField
+LayoutData
+SiteInfo
+DictionaryEntry
+operation string The type of operation executed: update or delete .
+entity_culture string The culture (language) version of the entity to update.
+1 {
+2 "identifier": "B43D07BD61D5448F93238B6ACAD4F3C4",
+3 "entity_definition": "Item",
+4 "operation": "Update",
+5 "entity_culture": "en"
+6 }
+Name Type Description
+invocation_id GUID Identifies the invocation of the webhook. Used to correlate across
+large counts of updates spanning across multiple webhook
+requests.
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 5/7
+
+Privacy policy Sitecore Trust Center Terms of use
+© Copyright 2026, Sitecore A/S or a Sitecore affiliated company.
+All rights reserved.
+Example:
+Name Type Description
+updates array of
+EntityUpdate
+The entities that were updated and caused the webhook execution.
+continues bool Indicates whether there will be an additional request to continue
+sending more updates. This occurs when there are a large number
+of updates and they are split between multiple requests.
+If the field is populated, this JSON object is merged into the body of
+the request with properties of the object being injected into the
+request body object.
+1 {
+2 "invocation_id": "6a271d7b-92de-4d14-8002-8fc97a46c290",
+3 "updates": [
+4 {
+5 "identifier": "B43D07BD61D5448F93238B6ACAD4F3C4",
+6 "entity_definition": "Item",
+7 "operation": "Update",
+8 "entity_culture": "en"
+9 },
+10 {
+11 "identifier": "siteName",
+12 "entity_definition": "SiteInfo",
+13 "operation": "Update",
+14 "entity_culture": "all"
+15 },
+16 {
+17 "identifier": "3CE9A090FB9B42BEB593F39BFCB1DE2B",
+18 "entity_definition": "Item",
+19 "operation": "Update",
+20 "entity_culture": "en"
+21 }
+22 ],
+23 "continues": false
+24 }
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 6/7
+
+If you have suggestions for improving this article, let us know! Feedback
+12/20/26, 2:47 AM Webhook objects | Sitecore Documentation
+https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html 7/7

@@ -1,0 +1,727 @@
+## Slide 1
+
+ARCSEN ACADEMY FOR SITECORE · FOUNDATION 1
+
+Session 1
+Web development
+fundamentals
+
+The software development lifecycle, HTML, CSS, and JavaScript
+4 hours including a 15-minute break
+
+## Slide 2
+
+SESSION 1
+
+The four-hour plan
+
+2
+
+Time
+Topic
+09:00–09:30
+Software development lifecycle
+09:30–10:00
+How the web works and developer roles
+10:00–10:40
+HTML fundamentals
+10:40–10:55
+Break
+10:55–11:15
+CSS fundamentals — and CSS for two languages
+11:15–11:45
+JavaScript fundamentals
+11:45–12:05
+Development workflow: Git, npm and DevTools
+12:05–12:50
+Lab: the Falcon Air home page, in English and Arabic
+12:50–1:00
+Recap and Session 2 preview
+
+## Slide 3
+
+LEARNING GOALS
+
+What you will understand
+
+3
+
+01
+
+Describe how a requirement becomes a released feature.
+
+02
+
+Explain what the browser and server each do.
+
+03
+
+Read and change a small HTML, CSS, and JavaScript example.
+
+04
+
+Check your work with DevTools and basic acceptance criteria.
+
+## Slide 4
+
+SDLC
+
+The software development lifecycle
+
+4
+
+Stage
+Typical output
+Requirements and analysis
+User needs, scope, and acceptance criteria
+Design
+User journeys, interface designs, and architecture
+Development
+Reviewed application code
+Testing
+Evidence that behavior meets requirements
+Deployment
+A release in the target environment
+Maintenance
+Monitoring, fixes, and improvements
+
+## Slide 5
+
+DELIVERY MODELS
+
+Waterfall and Agile
+
+5
+
+WATERFALL
+
+AGILE
+
+Plans work around distinct phases.
+
+Often uses formal phase approvals.
+
+Changes can require revisiting earlier decisions.
+
+Delivers working increments and seeks feedback.
+
+Revises priorities as teams learn.
+
+Repeats analysis, design, development, and testing.
+
+## Slide 6
+
+AGILE IN PRACTICE
+
+A small Scrum example
+
+6
+
+01
+
+Product Backlog: the ordered work needed for the product.
+
+02
+
+Sprint Planning: select a goal and plan the work.
+
+03
+
+During the Sprint: build, test, and inspect progress daily.
+
+04
+
+Sprint Review: inspect the result with stakeholders.
+
+05
+
+Retrospective: improve how the team works.
+
+## Slide 7
+
+REQUIREMENTS
+
+A requirement that can be tested
+
+7
+
+USER NEED
+
+ACCEPTANCE CRITERIA
+
+A visitor wants to send a message through a contact form.
+
+The team needs enough detail to agree on the behavior.
+
+Name, email, and message are required.
+
+An invalid email produces a useful message.
+
+A valid submission receives confirmation.
+
+The form works with a keyboard.
+
+## Slide 8
+
+TEAM ROLES
+
+Who contributes to a website?
+
+8
+
+Role
+Main contribution
+Product owner / business analyst
+Clarify needs, priorities, and acceptance criteria
+UX/UI designer
+Define journeys, interaction, and visual design
+Frontend developer
+Build the interface and browser behavior
+Backend developer
+Implement services, rules, integrations, and data access
+QA / test engineer
+Assess quality and verify expected behavior
+DevOps / platform engineer
+Support delivery, infrastructure, and operation
+
+## Slide 9
+
+HOW THE WEB WORKS
+
+What happens when you open a URL?
+
+9
+
+Step
+What happens
+1. Find the address
+DNS helps resolve the domain to the destination
+2. Send a request
+The browser requests a resource over HTTP/HTTPS
+3. Receive a response
+The server returns content, a status, and headers
+4. Load dependencies
+The browser may request CSS, JavaScript, and images
+5. Render and interact
+The browser displays the page and handles interaction
+
+## Slide 10
+
+RESPONSIBILITIES
+
+Frontend and backend
+
+10
+
+FRONTEND
+
+BACKEND
+
+Page structure, styling, and interactions.
+
+Accessibility and responsive layouts.
+
+Requests to backend or content APIs.
+
+Business rules and authorization.
+
+Server validation and persistence.
+
+Communication with external systems.
+
+## Slide 11
+
+HTML
+
+The structure of an HTML document
+
+11
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1">
+    <title>Contact</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <h1>Contact us</h1>
+  </body>
+</html>
+
+WHAT TO NOTICE
+
+The head contains metadata and linked resources.
+
+The body contains the visible page content.
+
+Attributes supply extra information about an element.
+
+## Slide 12
+
+HTML
+
+Elements, attributes, and meaning
+
+12
+
+Example
+Purpose
+<h1>Contact us</h1>
+Main page heading
+<p>Send a message.</p>
+Paragraph of text
+<a href="/about">About</a>
+Navigation to a destination
+<img src="team.jpg" alt="Our support team">
+Image with an appropriate text alternative
+<button type="submit">Send</button>
+An action within the interface
+
+## Slide 13
+
+HTML
+
+Semantic page structure
+
+13
+
+<header>
+  <nav aria-label="Main">
+    <a href="/">Home</a>
+  </nav>
+</header>
+<main>
+  <h1>Contact us</h1>
+  <section aria-labelledby="details-title">
+    <h2 id="details-title">Your details</h2>
+    <p>Complete the form below.</p>
+  </section>
+</main>
+<footer>Support information</footer>
+
+WHAT TO NOTICE
+
+Semantic elements explain the role of content.
+
+Headings form a logical hierarchy.
+
+CSS controls the visual appearance.
+
+## Slide 14
+
+HTML
+
+A labelled form
+
+14
+
+<form id="contact-form">
+  <label for="full-name">Name</label>
+  <input id="full-name" name="fullName" required>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+  <button type="submit">Send</button>
+  <p id="status" role="status"></p>
+</form>
+
+WHAT TO NOTICE
+
+A label connects to an input by its id.
+
+The name identifies the submitted value.
+
+Required and type provide browser validation.
+
+## Slide 15
+
+QUICK CHECK
+
+HTML inspection exercise
+
+15
+
+01
+
+Find the h1 and change its text in DevTools.
+
+02
+
+Identify the attribute that connects a label and input.
+
+03
+
+Explain why an email field has both an id and a name.
+
+04
+
+Reload the page and observe what happens to your DevTools edit.
+
+## Slide 16
+
+PAUSE
+
+15-minute break
+
+16
+
+15
+
+MINUTES
+
+Take a break.
+We will resume with the next topic.
+
+## Slide 17
+
+CSS
+
+CSS rules and the cascade
+
+17
+
+.contact-form {
+  color: #1c1916;
+  background: #f2f0ed;
+  padding: 24px;
+}
+.contact-form button {
+  background: #ff9828;
+  border: 0;
+  padding: 12px 20px;
+}
+
+WHAT TO NOTICE
+
+A selector chooses the elements to style.
+
+Declarations pair a property with a value.
+
+The cascade resolves competing declarations.
+
+## Slide 18
+
+CSS
+
+The CSS box model
+
+18
+
+Layer
+Meaning
+Content
+The area containing text, media, or child elements
+Padding
+Space between the content and border
+Border
+The edge around the padding and content
+Margin
+Space outside the border
+box-sizing: border-box
+Includes padding and border within the specified width
+
+## Slide 19
+
+CSS
+
+Responsive layout with Flexbox
+
+19
+
+.fields {
+  display: flex;
+  gap: 16px;
+}
+.field { flex: 1; min-width: 0; }
+input { box-sizing: border-box; width: 100%; }
+@media (max-width: 640px) {
+  .fields { flex-direction: column; }
+}
+
+WHAT TO NOTICE
+
+Flexbox arranges children along an axis.
+
+A media query applies rules under a condition.
+
+Check the actual layout at different widths.
+
+## Slide 20
+
+CSS
+
+CSS for two languages: logical properties
+
+20
+
+/* breaks Arabic */
+.card__body {
+  padding-left: 20px;
+  text-align: left;
+}
+ 
+/* works in English AND Arabic */
+.card__body {
+  padding-inline: 20px;
+  text-align: start;
+}
+ 
+<html lang="ar" dir="rtl">
+
+WHAT TO NOTICE
+
+inline follows the reading direction; block runs top to bottom.
+
+With dir="rtl" on <html>, every logical value flips by itself.
+
+From today to graduation: no margin-left, padding-right or text-align: left.
+
+## Slide 21
+
+JAVASCRIPT
+
+JavaScript values and decisions
+
+21
+
+const person = { name: "Alex", subscribed: true };
+const topics = ["HTML", "CSS", "JavaScript"];
+function greeting(name) {
+  return "Hello, " + name;
+}
+if (person.subscribed) {
+  console.log(greeting(person.name));
+}
+
+WHAT TO NOTICE
+
+An object groups named values.
+
+An array stores a sequence of values.
+
+A function packages behavior that can be called.
+
+## Slide 22
+
+JAVASCRIPT
+
+DOM selection and events
+
+22
+
+const form = document.querySelector("#contact-form");
+const fullName = document.querySelector("#full-name");
+const status = document.querySelector("#status");
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const name = fullName.value.trim();
+  status.textContent = "Thanks, " + name + ".";
+});
+
+WHAT TO NOTICE
+
+The DOM represents the document as objects.
+
+An event listener responds to a user action.
+
+textContent changes text safely for this example.
+
+## Slide 23
+
+TOOLS
+
+A productive development workflow
+
+23
+
+Tool or practice
+Use it to
+VS Code and project folders
+Organize HTML, CSS, JavaScript and assets
+Node.js and npm
+npm start runs a local web server; npm test runs the checks
+Elements, Console and Network panels
+Inspect markup, errors, requests and status codes
+Git commits and branches
+Record each step; keep your work off main
+Pull request / code review
+Ask for review before a change is merged
+
+## Slide 24
+
+DELIVERY
+
+Quality and release environments
+
+24
+
+CHECK THE FEATURE
+
+MOVE THROUGH ENVIRONMENTS
+
+Verify acceptance criteria.
+
+Test keyboard use and narrow screens.
+
+Check invalid inputs and console errors.
+
+Use suitable automated tests as work grows.
+
+Development: implement and investigate.
+
+QA/test: verify integrated behavior.
+
+Staging: rehearse production-like operation.
+
+Production: serve real users.
+
+## Slide 25
+
+LAB · 45 MINUTES
+
+Guided lab: the Falcon Air home page, in two languages
+
+25
+
+BUILD
+
+DONE WHEN
+
+Step 1: npm start → localhost:3000; open DevTools Elements and Network
+
+Step 2: HTML — two more destination cards, the Email and Message fields, a status line
+
+Step 3: CSS — the card grid, logical properties, a small-screen rule
+
+Step 4: JavaScript — implement validateContact() in js/validate.js
+
+Step 5: Arabic — create ar/index.html with dir="rtl" (finish at home if needed)
+
+Commit after every step; push and open a pull request
+
+npm test: 9 of 9
+
+/ and /ar/ both work; Arabic mirrors itself
+
+Errors for empty or invalid fields; the keyboard reaches every control
+
+Pull request with one commit per step
+
+## Slide 26
+
+LAB · SETUP
+
+Get the project running
+
+26
+
+# once per laptop
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+ 
+# get the project
+git clone <repo link> falcon-air-static
+cd falcon-air-static
+npm test     # pass 1, fail 8: correct!
+npm start    # http://localhost:3000
+ 
+# a branch, and a commit per step
+git checkout -b lab-f1-<your-name>
+git add .
+git commit -m "Step 2: cards and form"
+git push -u origin lab-f1-<your-name>
+
+WHAT TO NOTICE
+
+No npm install: this project has no dependencies.
+
+npm test names the step each failing check belongs to.
+
+A commit records a step; only a push shares it.
+
+## Slide 27
+
+LAB · STEP 4
+
+The function you will write
+
+27
+
+validateContact({
+  fullName: '',
+  email: 'mona',
+  message: 'Hi'
+})
+ 
+// returns
+{
+  valid: false,
+  errors: {
+    fullName: 'required',
+    email: 'invalid',
+    message: 'tooShort'
+  }
+}
+
+WHAT TO NOTICE
+
+Pure logic: data in, result out — no DOM, so npm test can check it.
+
+contact.js (given) turns each error code into an English or Arabic message.
+
+Session 2: the same rules must also run on the server.
+
+## Slide 28
+
+RECAP
+
+Five questions before Session 2
+
+28
+
+01
+
+Which SDLC activity defines acceptance criteria?
+
+02
+
+Which technology controls page structure, styling, and interaction?
+
+03
+
+What is the difference between the browser and server?
+
+04
+
+Why does a real form need server validation?
+
+05
+
+Does a Git commit automatically deploy a website?
+
+## Slide 29
+
+SESSION 2 PREVIEW
+
+Next: backend services and managed content
+
+29
+
+01
+
+Follow a request through a backend service.
+
+02
+
+Understand APIs, JSON, and stored data.
+
+03
+
+Meet React components and rendering approaches.
+
+04
+
+Explain why teams introduce a CMS.

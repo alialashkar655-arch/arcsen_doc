@@ -1,0 +1,560 @@
+# Sessions 5–6 Assignment: Running Content and Building Pages
+
+Dec 1, 2026 · @Omnia
+
+Turn falcon-mona into a small, well-structured site in two languages, build a new component end to end and add a Contact form, **before Session 7 (Friday 11 December)**. Plan about **8 hours** for the core parts; the **Challenge** items are harder and optional, and they are where you learn the most.
+
+Everything here uses only what we covered in class, up to slide 15 of Session 6 (page designs and Forms). Dynamic placeholders, rendering strategies, Experience Edge in depth, webhooks beyond Forms and the CI pipeline come in Session 7.
+
+Replace **mona** with your own name everywhere.
+
+| **Part** | **What you finish** | **Level** | **Time** |
+| --- | --- | --- | --- |
+| 0 | Catch up on Lab 1: the Offer Card end to end | Core | 30 min |
+| 1 | An approval workflow, created and applied to your templates | Core | 45 min |
+| 2 | Arabic complete, in content and in code | Core | 60 min |
+| 3 | A small, well-structured site: sitemap, page types, designs, menu | Core + challenge | 2 h |
+| 4 | A second site that shares content | Core | 40 min |
+| 5 | A new component end to end: an FAQ with JSON-LD | Core | 90 min |
+| 6 | A Contact form and its webhook | Core + challenge | 60 min |
+| 7 | The Edge query pack | Core | 30 min |
+| 8 | Pull requests, a review and a merge | Core | 20 min |
+
+**How to read each step**
+
+- **Where** you work comes first (Content Editor, Page builder, Forms, your code editor or the terminal), then what to click or type.
+
+- **You should see** tells you how to know the step worked. If you don't see it, fix that step before you move on.
+
+- **Research** marks a small thing you look up yourself in the Sitecore documentation. Write what you found in one line in your pull request.
+
+**Rules**
+
+- Work only in your own collection, templates, renderings, media, workflow and forms; never touch shared items (languages, other students' sites).
+
+- Never commit .env.local or .sitecore/user.json, and never paste a Context ID or secret in a chat, a screenshot or a pull request.
+
+- Form webhooks point only to your own webhook.site URL, and you send test data only.
+
+**Tips**
+
+- Keep npm run dev running and the Page builder connected to **Local host** while you work.
+
+- Saving is not publishing. After every change you want to see on localhost with the **Live** Context ID, publish the item in **both** languages.
+
+- Stuck for more than 20 minutes? Post in the class channel with a screenshot and what you tried.
+
+## Part 0 — Catch up on Lab 1 (30 min)
+
+Goal: the Offer Card works end to end before you build the site around it.
+
+1. **Check the definition in SitecoreAI** (Session 6 slides 8–12). In Content Editor, open /sitecore/layout/Renderings/Project/mona/Offer Card and confirm **Component Name**, **Datasource Template** and **Datasource Location** are filled, and that the rendering is in your **Available Renderings** group.
+
+2. **Check the code.** examples/kit-nextjs-skate-park/src/components/OfferCard.tsx exports Default and Compact, and the file name matches the Component Name.
+
+3. **Check the variants.** Under your Headless Variants, the **Offer Card** variants item has two Variant Definition items named exactly Default and Compact.
+
+4. **Test it in the Page builder** on Local host: drag the Offer Card onto a page, pick or create a datasource, switch the variant in the right panel.
+
+- **You should see:** the card renders (not greyed out), both variants look different, and editing a field inline changes it on the page.
+
+## Part 1 — An approval workflow, created and applied to your templates (45 min)
+
+Goal: nothing you write reaches the live site until it has been submitted and approved.
+
+### 1.1 Create the workflow (15 min)
+
+1. Open **Content Editor** and select /sitecore/system/Workflows.
+
+2. Right-click **Workflows** → **Insert** → **Workflow**. Name it Falcon workflow mona.
+
+3. Right-click your new workflow → **Insert** → **State**, three times. Name the states Draft, Awaiting approval and Approved.
+
+4. Select **Approved** and tick the **Final** checkbox. Save (Ctrl+S).
+
+- Final means: an item in this state is allowed to be published to the Live endpoint.
+
+5. Add the commands. Right-click a **state** → **Insert** → **Command**, name it, then set its **Next state** field:
+
+| **Under state** | **Command name** | **Next state** |
+| --- | --- | --- |
+| Draft | Submit | Awaiting approval |
+| Awaiting approval | Approve | Approved |
+| Awaiting approval | Reject | Draft |
+
+6. Select the **workflow item** itself (Falcon workflow mona) and set **Initial state** = Draft. Save.
+
+- **You should see:** a tree of 3 states, with Submit under Draft and Approve and Reject under Awaiting approval.
+
+### 1.2 Apply it to your templates (10 min)
+
+1. In Content Editor, on the **View** tab, tick **Standard fields**, so the Workflow section becomes visible.
+
+2. For each template below, expand it, select its __Standard Values item, scroll to the **Workflow** section and set **Default workflow** = Falcon workflow mona. Save each one.
+
+- Page templates: **Destination Page** now; **Landing Page** and **Content Page** as soon as you create them in Part 3 (come back and do it then).
+
+- Data templates: **Destination**, **Offer**, **Hero**, and **Faq Item** when you create it in Part 5.
+
+3. Untick **Standard fields** again, so the editor stays readable.
+
+- Only items created **from now on** start in Draft automatically. Existing items are not in any workflow, and that is fine for this assignment.
+
+### 1.3 Prove it, in SitecoreAI and in code (20 min)
+
+1. Create a new destination **Amman** under your destinations folder. Select it and look at the yellow bar at the top of the editor (or the **Review** tab).
+
+- **You should see:** the item is in the **Draft** state, and a **Submit** command is offered. If not, the Default workflow on that template's __Standard Values is missing.
+
+2. Fill Amman's fields and publish it (Home → **Publish** → **Publish item**).
+
+3. Open the GraphQL IDE twice: once with the **Preview** endpoint and once with the **Delivery** endpoint. Query Amman by path in both.
+
+- **You should see:** Preview returns Amman; Delivery returns null, because a Draft item is not final and is not published to Live.
+
+4. On localhost:3000 with the **Preview** Context ID in .env.local, open Amman's page: it shows. Switch .env.local to the **Live** Context ID (in a file in the shared folder) and restart npm run dev: the page is not found. Switch back to Preview.
+
+5. Click **Submit** on Amman, then **Approve** (as the author and approver at the same time, which is fine here). Publish again.
+
+- **You should see:** Delivery now returns Amman, and the Live Context ID shows the page.
+
+**In your pull request:** a screenshot of Amman in Draft and the Delivery query returning null, then the same query after approval.
+
+## Part 2 — Arabic complete, in content and in code (60 min)
+
+Goal: an Arabic visitor gets a right-to-left site with real Arabic content, Arabic labels and Arabic alt text, and English only where fallback is intended.
+
+**Before you start:** merge your class work, then start a branch for the rest of the assignment
+
+1. Make sure your session-05 and session-06 pull requests are reviewed and merged into main (Part 8, steps 1–3). Then, in the terminal at the root of the repo:
+
+git checkout main && git pull
+git checkout -b assignment-05-06
+
+### 2.1 Arabic content (25 min)
+
+1. In Content Editor, select a destination (start with **AlUla**). In the top right of the editor, open the **language** drop-down and choose **Arabic**.
+
+2. Click **Add a new version** in the yellow bar. Fill **all** its versioned fields in Arabic and save. Repeat for **3 destinations** in total.
+
+- Shared fields (the same value in every language) are greyed out or marked *shared*; you don't translate them.
+
+3. For each of those 3 destinations, open its image in the Media Library, switch to Arabic, add a version and fill **Alt** in Arabic.
+
+4. Leave at least one destination **untranslated** (no Arabic version), so fallback shows English. Write down which one.
+
+### 2.2 Arabic labels from the dictionary (25 min)
+
+1. In Content Editor, open falcon-mona/Dictionary. Make sure these entries exist (right-click → **Insert** → **Dictionary entry**; the item name can be the key). Fill **Key** and **Phrase** in English, then add an **Arabic** version and fill its **Phrase**. BookNow is from Session 5.
+
+| **Key** | **English phrase** | **Arabic phrase** |
+| --- | --- | --- |
+| BookNow | Book now | احجز الآن |
+| ReadMore | Read more | اقرأ المزيد |
+| FromPrice | From | ابتداءً من |
+| Faq | Frequently asked questions | الأسئلة الشائعة |
+
+2. Publish the Dictionary folder with its subitems, in both languages.
+
+3. In OfferCard.tsx, replace any hard-coded label with a dictionary lookup:
+
+import { useTranslations } from 'next-intl'; 
+//(usei18n and next-localiztion is used for page router in case of JSS Sitecore XP while //Sitecore AI uses App router so it is preferred to use useTranslations from next-intl)
+
+// inside the component
+const t = useTranslations();
+
+<span>{t('FromPrice')} {price} SAR</span>   // From 1,450 SAR
+
+- **Research:** how the starter loads the Sitecore dictionary into next-intl. Search the starter for useTranslations and getDictionary (look at the components that already use it and at the i18n request file), and the Content SDK docs for “dictionary”. If your Offer Card is an async server component, find out which next-intl function you use there instead.
+
+- //(usei18n and next-localiztion is used for page router in case of JSS Sitecore XP while //Sitecore AI uses App router so it is preferred to use useTranslations from next-intl)
+
+4. Search your components folder for any remaining English text inside JSX (buttons, headings, “Read more”) and move it to the dictionary the same way.
+
+- **You should see:** on /ar, the Offer Card says “ابتداءً من”. If it shows the key FromPrice, the entry isn't published or the key spelling differs.
+
+### 2.3 Right to left (10 min)
+
+1. Open /ar and /ar/destinations/alula. In the browser's developer tools, check that the <html> element has dir="rtl" and lang="ar" (from Session 5).
+
+2. Look for anything mirrored wrongly: icons on the wrong side, text aligned left, margins on the wrong side. Fix it with CSS logical properties instead of left and right:
+
+margin-left   →  margin-inline-start
+padding-right →  padding-inline-end
+text-align: left  →  text-align: start
+left: 0       →  inset-inline-start: 0
+
+3. Publish everything you changed, in both languages, and check the untranslated destination on /ar.
+
+- **You should see:** the untranslated destination shows English content inside the Arabic site (fallback), while the 3 translated ones are fully Arabic.
+
+**In your pull request:** a screenshot of AlUla in English and in Arabic side by side, one line naming the destination you left to fallback, and one line on what you found in the Research step.
+
+## Part 3 — Build a small, well-structured site (2 hours)
+
+Goal: falcon-mona stops being a set of test pages and becomes a small, real site: clear sections, three page types, shared header and footer, a menu, and every page in two languages.
+
+### 3.1 Plan before you build (20 min)
+
+1. Create docs/sitemap.md in your repo. Copy this structure into it (you may add pages, not remove sections):
+
+Home
+├── Destinations (landing)
+│   └── AlUla · Jeddah · Riyadh · Muscat · Petra · Amman (destination pages)
+├── Offers (landing, Offer Cards)
+├── Travel info (landing)	
+│   └── Baggage · Check-in (content pages)
+├── About us (content page)
+└── Contact (content page + form, Part 6)
+
+2. Under the tree, add a table with **one row per page**, like this first row:
+
+| **Page** | **Page template** | **Page design** | **Main components** | **Where its content lives** |
+| --- | --- | --- | --- | --- |
+| AlUla | Destination Page | Destination design | Hero, intro text, Offer Cards, FAQ | Hero and FAQ: ./Data; offers: Data/Offers |
+| … one row per page |  |  |  |  |
+
+- **You should see:** every page in the tree has a row, and every row names exactly one page template and one page design.
+
+### 3.2 Three page templates and their insert options (25 min)
+
+1. In /sitecore/templates/Project/mona, check that **Destination Page** inherits your page base templates: open it, **Content** tab → **Base template** field, and confirm it lists your _Seo template from Session 4 and a base with **Title** and **Summary**.
+
+2. Create **Landing Page** and **Content Page**: right-click your templates folder → **Insert** → **New template**, and give them the same base templates. Add each one's __Standard Values (Builder tab → **Standard values**) and set the **Default workflow** (Part 1.2).
+
+3. Set **insert options**, so authors can only create the right page in the right place. Select the parent template's __Standard Values → **Configure** tab → **Assign** (in the Insert Options group) → move the allowed templates to the right-hand list → OK → Save:
+
+| **Parent** | **May contain** |
+| --- | --- |
+| Home | Landing Page, Content Page |
+| Destinations (Landing Page) | Destination Page |
+| Travel info (Landing Page) | Content Page |
+| Destination Page, Content Page | nothing |
+
+4. Problem to solve: Destinations and Travel info are both Landing Pages but need different insert options. Pick one solution and explain it in docs/sitemap.md: two landing templates (for example Destinations Landing and Section Landing), or insert options set on the **item** itself instead of the standard values.
+
+- **You should see:** right-click **Travel info** → Insert offers only Content Page; right-click a destination → Insert offers nothing.
+
+### 3.3 Shared header and footer with partial and page designs (25 min)
+
+1. Open the **Page builder** → **Design** → **Partial designs**. Create a partial design **Header**: add an Image with the logo from your media folder and the starter's **Navigation** component. Save.
+
+2. Create a partial design **Footer**: a Rich Text with contact details and copyright, and a link list. Save.
+
+3. Go to **Page designs** and create **Destination design**, **Landing design** and **Content design**. In each one, add the **Header** and **Footer** partial designs. Save.
+
+4. Map each page **template** to its page design, so every new page gets the right design automatically: in the Page designs area, use the template mapping (assign Destination Page → Destination design, Landing Page → Landing design, Content Page → Content design).
+
+- **Research:** if you can't find the mapping in the Page builder, find it in Content Editor under falcon-mona/Presentation/Page Designs (look at its fields). Write the path you used in docs/sitemap.md.
+
+5. Publish the partial designs, page designs and the Page Designs item, in both languages.
+
+6. Test it: change the footer text once in the Footer partial design and publish.
+
+- **You should see:** every page shows the new footer text, without you editing any page.
+
+### 3.4 Build the pages (40 min)
+
+1. Create every page from your sitemap **in the right place**: right-click the parent in Content Editor → Insert → the page type (only the allowed types are offered). You can also add pages from the Page builder's page tree.
+
+2. Name items in **lower case with dashes** (travel-info, check-in, about-us): item names become the URLs.
+
+3. Give each page a friendly **Display name**, in each language. Select the item → **Home** tab → **Rename** group → **Display name** → type “Travel info” → OK. Switch the language to **Arabic**, add a version if needed, and set the Arabic display name (“معلومات السفر”).
+
+- **You should see:** the content tree shows the display name, while the URL stays /travel-info. The Arabic menu shows the Arabic display name if the Navigation component uses it.
+
+- **Research:** check in the Sitecore documentation how the display name differs from the item name, and whether your Navigation component reads the display name or a Navigation Title field.
+
+4. Fill each page in the Page builder with real content, in English and then Arabic (use the language switcher at the top of the Page builder):
+
+- Landing pages: a Hero, then Offer Cards or links to their child pages.
+
+- Content pages: a Hero and Rich Text.
+
+5. Keep data organized. When the Page builder asks where to create a datasource: shared things (destinations, offers, airports) go in Data/... folders under the site; page-only things (Hero, FAQ) go in the page's own ./Data folder.
+
+6. Fill the _Seo fields on every page (Meta title, Meta description) in both languages.
+
+7. Submit and approve every page in your workflow (Part 1), then publish the whole site in both languages: select falcon-mona → Home → Publish → **Publish item**, tick **Publish subitems**, tick **English** and **Arabic**, Publish.
+
+### 3.5 Check like a visitor (10 min)
+
+1. Open localhost:3000 and reach every page **only through the menu and links**, in English and then in Arabic (/ar).
+
+2. Check that no page is missing from the menu by accident, no link is broken, and every page has a title in the browser tab (from Meta title).
+
+3. If the menu shows a page you don't want there (or misses one), select that page in Content Editor and look at its **Navigation** fields (for example a navigation title or a “hide in navigation” filter). Change them and publish.
+
+- **You should see:** the menu matches your sitemap in both languages.
+
+**Challenge**
+
+- Configure the site's **404 page**: create a Content Page not-found, then set it as the site's page-not-found page in the site's **Settings** item. **Research:** where SitecoreAI keeps this setting for a headless site.
+
+- Make the Destinations landing page list its destination pages **automatically** with a starter component, instead of manual links. New destinations should appear without editing the landing page.
+
+**In your pull request:** docs/sitemap.md, a screenshot of your content tree, the menu in English and in Arabic, and 2 sentences: why insert options matter for authors, and how you decided between page-local ./Data and shared Data/ folders.
+
+## Part 4 — A second site that shares content (40 min)
+
+Goal: cargo-mona lives in your collection and **references** falcon's airports instead of copying them.
+
+1. In SitecoreAI, open **Channels (Sites)** → your collection **mona** → **Create site** → name cargo-mona, languages **English** and **Arabic**.
+
+- **You should see:** /sitecore/content/mona/cargo-mona in Content Editor, next to falcon-mona.
+
+2. In /sitecore/templates/Project/mona, create a template **Shipment** (right-click → Insert → **New template**). In the Builder tab add a section **Content** with three fields:
+
+| **Field name** | **Type** | **Shared?** |
+| --- | --- | --- |
+| Title | Single-Line Text | No |
+| Weight Kg | Number | Yes (tick Shared) |
+| Destination Airport | Droplink | No |
+
+3. Expand the template in the tree and select the **Destination Airport** field item. Set its **Source** field to /sitecore/content/mona/falcon-mona/Data/Airports. Save.
+
+- The Source limits the drop-down to falcon's airports, so authors can only pick a real airport.
+
+4. Under cargo-mona/Data, insert a folder **Shipments**, and inside it **2 shipments** (Insert → Insert from template → Shipment). In each one, pick an airport in **Destination Airport**. Publish both.
+
+5. Query a shipment in the **Delivery** IDE and read the airport through the reference:
+
+query {
+  item(path: "/sitecore/content/mona/cargo-mona/Data/Shipments/<your shipment>", language: "en") {
+    name
+    airport: field(name: "Destination Airport") { jsonValue }
+  }
+}
+
+- **You should see:** the airport's own fields inside jsonValue. If it is empty, check the Source path and that the airport is published.
+
+6. Add the cargo site to your serialization module: { "name": "cargo", "path": "/sitecore/content/mona/cargo-mona" }, and the Shipment template if it isn't already under an included path.
+
+**Answer in your pull request (2 sentences):** what is shared between falcon-mona and cargo-mona, and why you referenced the airports instead of copying them.
+
+## Part 5 — A new component end to end: an FAQ with JSON-LD (90 min)
+
+Goal: you build a third component through all six steps on your own, and it makes your page answer-ready for search and AI answer engines.
+
+**Read first:** Session 6, “What you set when you define a component”, “A component end to end”, Lab 1; Session 5, “AEO”.
+
+The new idea here: an FAQ is a **list of child items**. A normal rendering only sends its datasource's own fields; a **Rendering Contents Resolver** can send its children instead.
+
+### 5.1 In SitecoreAI (25 min)
+
+1. In /sitecore/templates/Project/mona, create two templates:
+
+- **Faq Item**: fields Question (Single-Line Text) and Answer (Rich Text). Add its __Standard Values and set the **Default workflow** (Part 1.2).
+
+- **Faq List**: no fields. Add its __Standard Values and set **Insert Options** = Faq Item (Configure → Assign).
+
+2. In /sitecore/layout/Renderings/Project/mona, insert a **Json Rendering** named FAQ and fill:
+
+| **Field** | **Value** |
+| --- | --- |
+| Component Name | Faq (must match the file name Faq.tsx) |
+| Datasource Template | /sitecore/templates/Project/mona/Faq List |
+| Datasource Location | ./Data (each page has its own FAQ) |
+| Rendering Contents Resolver | **Datasource Item Children Resolver** |
+
+3. Add FAQ to your **Available Renderings** group. Then open the Placeholder Settings for headless-main: if its **Allowed Controls** list is not empty, add FAQ there too (if it is empty, leave it empty).
+
+### 5.2 In React (25 min)
+
+1. Create examples/kit-nextjs-skate-park/src/components/Faq.tsx:
+
+import { Text, RichText, Field } from '@sitecore-content-sdk/nextjs';
+import { useTranslations } from 'next-intl';
+//(usei18n and next-localiztion is used for page router in case of JSS Sitecore XP while //Sitecore AI uses App router so it is preferred to use useTranslations from next-intl)
+
+type FaqItem = { id: string; fields: { Question: Field<string>; Answer: Field<string> } };
+type FaqProps = { params: { [key: string]: string }; fields?: { items?: FaqItem[] } };
+
+export const Default = ({ fields }: FaqProps) => {
+  const t = useTranslations();
+  const items = fields?.items ?? [];
+  if (!items.length) return null;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((i) => ({
+      '@type': 'Question',
+      name: i.fields.Question?.value,
+      acceptedAnswer: { '@type': 'Answer', text: i.fields.Answer?.value },
+    })),
+  };
+
+  return (
+    <section className="faq">
+      <h2>{t('Faq')}</h2>
+      {items.map((i) => (
+        <details key={i.id}>
+          <summary><Text field={i.fields.Question} /></summary>
+          <RichText field={i.fields.Answer} />
+        </details>
+      ))}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+    </section>
+  );
+};
+
+2. Before you trust this shape, check what your environment really sends. In the Preview IDE, run the layout query for AlUla (after 5.3 step 1) and find your FAQ component's fields.
+
+- If the children come under another name than items, change the FaqProps type and the code to match.
+
+### 5.3 Place, fill, prove (40 min)
+
+1. Page builder (Local host) → AlUla → drag **FAQ** into the page → **Create new** datasource (it is created in AlUla's ./Data).
+
+- **You should see:** nothing yet, because the list has no items (the component returns null). That's expected.
+
+2. In Content Editor, open that datasource and insert **3 Faq Items** (right-click → Insert → Faq Item), for example: best time to visit, how to get there, what to wear. Then add their **Arabic versions**.
+
+3. Submit and approve the Faq Items, then publish the AlUla page with subitems in both languages.
+
+4. Open localhost:3000/destinations/alula and /ar/destinations/alula.
+
+- **You should see:** the questions open and close, and the heading comes from the dictionary (“Frequently asked questions” / “الأسئلة الشائعة”).
+
+5. View the page source (Ctrl+U), find the application/ld+json block, copy it and paste it into the Schema.org validator (validator.schema.org).
+
+- **You should see:** an FAQPage with 3 questions and no errors.
+
+6. Add Faq.tsx and the new items to your module, then commit.
+
+**Answer in your pull request (2 sentences):** why does FAQ need a Rendering Contents Resolver when Hero didn't, and how does the JSON-LD help an AI answer engine?
+
+## Part 6 — A Contact form and its webhook (60 min)
+
+Goal: visitors can contact Falcon Air from your Contact page, the form validates their input, and each submission is sent to an external endpoint by a webhook, not stored in the CMS.
+
+**Read first:** Session 6, slide 15 (“Forms in SitecoreAI”).
+
+You need the **Advanced User** or **Admin** role for Forms. webhook.site is a public inbox: submit **test data only**, never your real email or phone.
+
+### 6.1 Build the form (20 min)
+
+1. In SitecoreAI, open **Forms** from the top navigation → **Create** → start from a blank form. Name it Contact mona.
+
+2. Drag these fields from the left panel onto the form. Select each field to set its label and rules in the right panel:
+
+| **Field** | **Type** | **Rules** |
+| --- | --- | --- |
+| Full name | Single-line text | Required |
+| Email | Email | Required, must be a valid email |
+| Subject | Dropdown: Booking, Baggage, Offers, Other | Required |
+| Message | Multi-line text | Required, at least 20 characters |
+| Consent | Checkbox: “I agree that Falcon Air may contact me” | Required |
+| Send | Submit button | Shows a thank-you message after sending |
+
+3. Use the form's **Preview** to submit it once empty: every required field should show an error. Save the form.
+
+### 6.2 Connect a webhook (15 min)
+
+1. Open [webhook.site](https://webhook.site/) in a new tab and copy **your unique URL**.
+
+2. In Forms, create a **webhook**: give it a name (Contact mona webhook), paste the URL, method **POST**. Save.
+
+3. Open your form → its **settings** → choose that webhook for the form's submission. Save the form.
+
+4. If your UI has **Test webhook**, use it.
+
+- **You should see:** a test request appear on webhook.site within a few seconds.
+
+### 6.3 Place it and test it (25 min)
+
+1. Page builder (Local host) → your **Contact** page → drag the **Form** component into the page → choose Contact mona. Submit and approve the page, then publish it in both languages.
+
+2. On localhost:3000/contact, test three cases:
+
+- submit it **empty**: every required field shows an error;
+
+- enter an invalid email (test@): it is rejected;
+
+- fill it correctly with test data and send: the thank-you message appears.
+
+3. On webhook.site, open the latest request. Find each field's name and value in the body. Copy the JSON shape (with test values only) into docs/forms.md.
+
+4. Open /ar/contact. List which labels are in Arabic and which aren't. If the Forms builder lets you add Arabic labels, add them; if not, write what is missing in docs/forms.md.
+
+If the form doesn't appear on localhost, check that your starter has a Form component and that the page and form are published; ask in the channel with a screenshot.
+
+**Challenge**
+
+- A **Newsletter** form (email + consent only) in your **Footer** partial design, so it appears on every page, with its own webhook. Submit it from two different pages and compare the two requests: what tells you which page it came from?
+
+## Part 7 — The complete Edge query pack (30 min)
+
+Goal: docs/query-pack.graphql holds working queries you can reuse in the graduation project, each with a one-line comment (# …) saying what it is for.
+
+1. Create docs/query-pack.graphql and add the six queries from class: **item**, **children**, **search by template**, **layout in Arabic**, **routes**, **redirects**. Use your own paths and IDs.
+
+2. Run each one in the **Delivery** IDE after publishing. Fix any that return errors or null.
+
+3. **Paging:** run the children query on Destinations with first: 3, and ask for pageInfo { hasNext endCursor }. If hasNext is true, copy endCursor and run it again with after: "<endCursor>" to get the next 3. Add that second query to the file.
+
+4. **Search:** change the search query so it returns only **Offers** in **Arabic** (template ID condition + language). Remember: the template ID is lower case without braces or dashes.
+
+5. **Preview vs Delivery:** change an offer, save it but **don't** approve or publish it. Run the item query in both IDEs and write in a comment what each returned and why.
+
+- **Check:** every query in the file runs without errors, and none contains a token or Context ID.
+
+## Part 8 — Pull requests, a review and a merge (20 min)
+
+**Order of work**
+
+1. your **session-05** and **session-06 from the lab**.
+
+2. Merge them into one branch session-06, and create PR.
+
+3. git status
+git add . && git commit -m "Sessions 5-6 assignment"
+git push -u origin assignment-06
+
+- In git status, make sure .env.local and .sitecore/user.json are **not** listed. If they are, stop and fix .gitignore before you commit.
+
+4. Open the pull request on GitHub, fill the checklist below in its description, get it reviewed and merge it before Session 7.
+
+**Your pull request checklist**
+
+- ☐ Screenshots: Amman in Draft and after approval, AlUla in English and Arabic, the FAQ open, your site's menu in both languages, a form submission on webhook.site
+
+- ☐ docs/sitemap.md, docs/forms.md and docs/query-pack.graphql
+
+- ☐ No .env.local, no user.json, no secrets anywhere
+
+- ☐ Module includes only under your own name and paths (your workflow, your sites, your templates and renderings)
+
+- ☐ ser validate passes
+
+## Submission and troubleshooting
+
+### How to submit
+
+Before **Session 7 (Friday 11 December)**, post the link to your merged assignment-05-06 pull request in the class channel. Unfinished parts are fine: say which ones and what blocked you.
+
+### Troubleshooting
+
+| **Problem** | **Check** |
+| --- | --- |
+| A new item doesn't start in Draft | The Default workflow isn't set on that template's __Standard Values, or the workflow's Initial state is empty |
+| An approved item still isn't on Live | Approved must be ticked Final, and the item must be published after approval |
+| Arabic page shows English | Is that item translated and published in Arabic? If not, that's fallback working |
+| Arabic alt text shows in English | The media item has no Arabic version, or it isn't published |
+| A dictionary label shows its key (FromPrice) | The entry isn't published, or the key's spelling differs |
+| Layout looks mirrored wrongly in Arabic | Replace left/right CSS with logical properties |
+| Insert offers the wrong page types | Insert options are set on the wrong __Standard Values, or on the item, which overrides the template |
+| Cargo shipment airport is empty | The Droplink Source path, or the airport isn't published |
+| FAQ shows nothing | The rendering's Contents Resolver, the datasource has no Faq Items, or the items aren't published; check the layout JSON shape |
+| FAQ is greyed out in the Page builder | Page builder not on Local host, or Faq.tsx file name doesn't match Component Name Faq |
+| Other components disappeared from the panel | You added one rendering to an empty Allowed Controls list: clear it, or add the defaults |
+| Search query returns nothing | Template ID without braces or dashes, lower case; language condition matches |
+| A new page has no header or footer | Its template isn't mapped to a page design, or the partial designs aren't published |
+| A page is missing from the menu | Not published in that language, or its navigation fields hide it |
+| Forms isn't in the menu | You need the Advanced User or Admin role: ask the instructors |
+| The form submits but nothing reaches webhook.site | The webhook isn't connected to the form's submission, or the URL is wrong; use Test webhook |

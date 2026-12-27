@@ -1,0 +1,144 @@
+# Session 2 Assignment — First Steps in SitecoreAI
+
+Nov 22, 2026 · 
+
+## Before you start
+
+Do every part yourself in academy-dev environment in sitecore and finish before Session 3. **Parts 1–2:** create your own collection and bilingual site. **Parts 3:** model a content type, create content in English and Arabic. Work individually; if you get stuck, compare with a classmate or ask in the class chat.
+
+| You need | Value |
+| --- | --- |
+| Cloud Portal account | Accept the invitation email from the instructor before start |
+| Environment | academy-dev in the project Academy |
+| Your site collection | Your first name and second name in lowercase, e.g. omniahassan |
+| Your site name | falcon-<yourfirstnameyoursecondname>, e.g. falcon-omniahassan |
+| Your template folder | /sitecore/templates/Project/<yourfirstnameyoursecondname> — created automatically with your collection |
+
+In every step, replace omniahassan with your own name. Site names must be unique in the environment.
+
+## Parts 1–2— Your site and pages
+
+### Part 1 — Sign in and look around (10 min)
+
+1. Open https://portal.sitecorecloud.io and sign in with the invited account. If you see more than one organization, choose **Partner Sales Enablement**.
+
+2. Open **SitecoreAI** for the environment academy-dev.
+
+3. Visit each area and have a look:
+
+- **Channels** — site collections and sites.
+
+- **Content Editor** — expand /sitecore/content, /sitecore/templates, /sitecore/system/Languages.
+
+- **Settings** — open **Languages** and confirm Arabic is listed.
+
+4. In Content Editor, click any item and find the **Quick Info** section: note its Item ID, Item path and Template. Every item in Sitecore has these.
+
+**Checkpoint:** you can explain the difference between Channels, the Page builder and Content Editor in one sentence each.
+
+### Part 2 — Create your bilingual site (15 min)
+
+1. Go to **Channels**. Create a new **site collection** named with your name in lowercase, e.g. omniahassan. This collection is your private area for the whole course: your sites, templates and content live inside it.
+
+2. Open your collection and create a site. Choose the **Basic site** template.
+
+3. Site name: falcon-omniahassan
+
+4. Languages: select **English** and **Arabic**; default language **English**.
+
+5. Click **Create** and wait — site creation can take up to two minutes.
+
+6. In Content Editor, find your site at /sitecore/content/omniahassan/falcon-omniahassan. Expand it and note the folders the template created (Home, Data, Presentation, Settings, or similar).
+
+7. Also open /sitecore/templates/Project/omniahassan. Creating the collection created this template folder for you — you will build your own templates here in Part 3.
+
+In Session 5 you will add a second site, cargo-omniahassan, to the same collection and learn how two sites share templates and content.
+
+**Checkpoint:** your site appears in Channels and in the content tree, with Home underneath.
+
+## Parts 3— Model and publish content
+
+### Part 3 — Model a content type in Content Editor (45 min)
+
+Pages are not the only content. Falcon Air needs **Destinations** that many pages can reuse. You will build the type (template), its defaults (standard values), and then real items in two languages.
+
+#### 3.1 Open your template folder
+
+1. In Content Editor, go to /sitecore/templates/Project/omniahassan — the folder that was created with your collection in Part 2. Everything you build in Part 3 goes in this folder, never in another student's.
+
+#### 3.2 Create the Destination template
+
+1. In your template folder, create template: Destination Folder (no fields needed). Add its **Standard Values**. 
+
+2. Select the Destination Folder  template → **Builder Options** tab → **Standard Values**. A __Standard Values item appears under the template.
+
+3. Select your folder again, create another template→ **Insert** → **New Template** (or Builder tab → New Template). Name: Destination. Base template: keep the default Standard template.
+
+4. In the **Builder** tab, add two sections and these fields:
+
+| Section | Field name | Type | Shared? |
+| --- | --- | --- | --- |
+| Content | Name | Single-Line Text | No |
+| Content | Summary | Multi-Line Text | No |
+| Content | Description | Rich Text | No |
+| Content | Hero Image | Image | No |
+| Travel | From Price | Number | **Yes** |
+| Travel | Airport Code | Single-Line Text | **Yes** |
+
+       5. Click **Save**.
+
+       6. Make the two Travel fields shared: in the tree, expand Destination → Travel → select the From Price field item → tick **Shared** → Save. Repeat for Airport Code.
+
+**Why shared?** A price or an airport code is the same in English and Arabic. Shared fields have one value for all languages and versions; normal (versioned) fields have a value per language *and* per version. Unversioned fields (not used here) have one value per language.
+
+#### 3.3 Add standard values
+
+1. Select the Destination template → **Builder Options** tab → **Standard Values**. A __Standard Values item appears under the template.
+
+2. On __Standard Values, set **Name** to $name and **Summary** to Short summary goes here. → Save.
+
+$name is a token: when an editor creates an item, Sitecore replaces it with the item's name. Every new Destination now starts pre-filled.
+
+#### 3.4 Create the content
+
+1. Go to your site: /sitecore/content/omniahassan/falcon-omniahassan/Data (if your site has no Data folder, use the site root and tell the instructor).
+
+2. Right-click → **Insert** → **Insert from template** → choose Project/omniahassan/Destination Folder → name it Destinations.
+
+3. Right-click Destinations → **Insert**. **item**** **from Project/omniahassan/Destination.
+
+4. Create three items: AlUla, Jeddah, Cairo. Check that **Name** is already filled with the item name (standard values + $name).
+
+5. Fill Summary, Description, From Price (e.g. 1450, 690, 980) and Airport Code (ULH, JED, CAI). Save each.
+
+#### 3.5 Add Arabic
+
+1. Select AlUla. In the top-right language dropdown choose **Arabic**. The item has no Arabic version yet — click **Add a new version**.
+
+2. Look at the fields: **From Price** and **Airport Code** already show the English values (they are shared). Name and Summary are empty (they are versioned).
+
+3. Fill the Arabic Name (العلا) and Summary. Save. Repeat for Jeddah (جدة).
+
+4. For Jeddah, set Name to **جدة** and Summary to **مركز**** ****ساحلي**** ****على**** ****البحر**** ****الأحمر**** ****وبوابة**** ****تاريخية**. Save the version.
+
+5. From Price on the Arabic version of AlUla to 1500, save, switch back to English. The English price also changed — proof the field is shared. Set it back to 1450.
+
+**Checkpoint:** three Destination items exist; AlUla and Jeddah have Arabic versions; you can explain shared vs versioned fields to the person next to you.
+
+## Done when, extra tasks and troubleshooting
+
+### You are done when
+
+- ☐ Destination and Destination Folder templates exist in your folder, with standard values.
+
+- ☐ AlUla, Jeddah and Cairo exist; AlUla and Jeddah have Arabic versions; From Price and Airport Code are shared.
+
+### Extra tasks 
+
+1. Grow Destinations to **10 items**, at least **3 with Arabic versions**, all published. Fill every field.
+
+2. Add a third template of your own design, Offer (fields: Title, Destination, Discount %, Valid Until) and decide which fields are shared. 
+
+3. Read: [SitecoreAI documentation home](https://doc.sitecore.com/sai/en/developers/sitecoreai/index-en.html) — the *Getting started* and *Content modeling / templates* sections.
+
+4. Install for next week: **.NET SDK 8**, **Node.js 22 LTS**, **Git**, **VS Code**. Check with dotnet --version, node -v, git --version.

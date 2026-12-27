@@ -1,0 +1,73 @@
+# Sprint 2 plan: build the core (27 December – 2 January)
+
+Dec 26, 2026 · @Omnia Hassan
+
+Sprint 2 builds your shared components and the first five pages in English and Arabic. Your team decides who does each task. Show the result at the Sprint 2 demo on **Saturday 2 January**, before the clinic (Friday 1 January is a holiday).
+
+## Tasks
+
+1. Fix the feedback from the Sprint 1 demo and the content model review.
+
+2. Create two team roles, Content editor and Content publisher, as members of Sitecore’s built-in roles: the editor in Author and Sitecore Client Translating, the publisher in Author and Sitecore Client Publishing.
+
+3. Give both roles Write on your own site only. The editor can Submit but not Approve or Reject; the publisher can Approve and Reject.
+
+4. Create the header and footer as partial designs, in English and Arabic. 
+
+5. Create a page designs and partial designs.
+
+6. Build the shared Card component with all the looks your pages need.
+
+7. Build the shared Hero component with its looks.
+
+8. Build the shared Call-to-action block with its looks.
+
+9. Put every label (buttons, headings, messages) in the dictionary, in English and Arabic.
+
+10. Build page 1, Home.
+
+11. Build page 2, the main listing, with search and at least one filter using Edge GraphQL search.
+
+12. Build page 3, the main detail page.
+
+13. Build page 4, the second listing, and page 5, the second detail page.
+
+14. Add Arabic content to pages 1 to 5 and check each page on /ar-EG.
+
+15. Send content through your workflow and publish pages 1 to 5 in both languages.
+
+16. Pull serialization after your SitecoreAI changes and commit it through a pull request.
+
+17. Tag main as sprint-2 and rehearse the demo once.
+
+## Tips
+
+- **One component, several looks.** Build each shared component once and add its looks as rendering variants or parameters. Never copy a component to make a second look.
+
+- **Every component must be editable and empty-safe.** Authors click and type in the Page builder, and a missing field or datasource shows a placeholder, not an error.
+
+- **No hard-coded text.** If you typed an English word in a component, it belongs in the dictionary.
+
+- **Arabic from day one.** Use logical CSS (margin-inline-start, not margin-left) and check /ar-EG before you open a pull request, not at the end of the sprint.
+
+- **Search works on published content.** Publish the items first, and test your query on the Delivery endpoint, not Preview.
+
+- **Keep page names exact.** Later personalization rules match page names, including capital letters, so don’t rename pages casually.
+
+- **Small pull requests.** One component or one page per pull request, with English and Arabic screenshots, is easier to review than one big change.
+
+- **Use the Definition of Done.** Check each component against the 10 lines from Session 10 before you ask for a review.
+
+## Rules
+
+- Never commit .env.local, Context IDs, secrets or .sitecore/user.json.
+
+- Only touch your own collection and folders in SitecoreAI.
+
+- Serialization: pull only, never push.
+
+- Every change goes into main through a pull request that passes CI and has one review.
+
+- Blocked for more than 2 hours: ask an instructor in your team channel.
+
+1 / 1

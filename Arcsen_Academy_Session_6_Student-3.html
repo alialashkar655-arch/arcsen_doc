@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessions 2–3 Interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient technical instructor; clear, concrete, no fluff.
+   IDEA: the Session 2 deck turned into a working bench: every concept has a control you can press.
+   PICTURE: each slide's main visual is a live model (flows, simulators, explorers) taking the stage.
+   COLOUR and TYPE: Arcsen deck palette: warm paper, ink black panels, one orange accent; Red Hat Display/Text.
+   LAYOUT: top bar with section links, one slide on stage, prev/next and progress below, speaker notes drawer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ec,#121212);--card:light-dark(#ffffff,#1c1c1c);--soft:light-dark(#efebe5,#262626);
+--ink:light-dark(#151515,#f1eee9);--mute:light-dark(#5b5853,#b3aea6);--line:light-dark(#dcd6cd,#383532);
+--acc:light-dark(#d9480f,#ff7a3d);--accsoft:light-dark(#fde6d8,#3a2417);--dark:#151515;--darkink:#f4f1ec;
+--ok:light-dark(#2b7a3d,#6fcf86);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+a{color:var(--acc)}code,pre{font-family:"Red Hat Mono",ui-monospace,monospace}code{overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.brand{font:700 15px "Red Hat Display",system-ui,sans-serif;white-space:nowrap}.brand b{color:var(--acc)}
+.secs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin;padding-bottom:2px}
+.secs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.secs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px) 120px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+main.notes-open{grid-template-columns:minmax(0,1fr) 320px}
+.slide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3.4vw,44px);min-height:min(640px,calc(100vh - 210px));display:flex;flex-direction:column;gap:22px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lab{color:var(--acc);font:700 13px "Red Hat Display",system-ui,sans-serif;letter-spacing:.02em}
+.slide h2{font-size:clamp(28px,4vw,46px)}
+.lead{font-size:18px;color:var(--mute);max-width:70ch;margin:0}
+aside.notes{background:var(--dark);color:var(--darkink);border-radius:18px;padding:22px;font-size:15px;align-self:start;position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;white-space:pre-line}
+aside.notes h3{font-size:16px;margin-bottom:10px;color:#ffb38a}
+aside.notes[hidden]{display:none}
+@media(max-width:900px){main.notes-open{grid-template-columns:minmax(0,1fr)}aside.notes{position:static;max-height:none}}
+nav.foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;padding:10px;z-index:5}
+.count{font:600 15px "Red Hat Display",system-ui,sans-serif;min-width:70px;text-align:center}
+/* building blocks */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--dark);color:var(--darkink);text-align:start;padding:10px 12px;font:600 14px "Red Hat Display",system-ui,sans-serif}
+th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.hl td{background:var(--accsoft)}td:first-child{font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col{border-radius:14px;padding:20px;background:var(--soft)}.col.dk{background:var(--dark);color:var(--darkink)}
+.col h3{font-size:14px;color:var(--acc);margin-bottom:10px}.col.dk h3{color:#ff9a66}
+.col ul{margin:0;padding-inline-start:18px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--soft);border-radius:12px;padding:14px 16px 14px 60px;position:relative}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:18px;top:14px;color:var(--acc);font:700 15px "Red Hat Display",system-ui,sans-serif}
+.steps li.on{background:var(--dark);color:var(--darkink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--soft);border-radius:14px;padding:18px}
+.panel.dk{background:var(--dark);color:var(--darkink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.cols,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;background:var(--accsoft);color:var(--acc)}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.node{flex:1 1 130px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:14px;text-align:center;font-weight:600;transition:.25s}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px}
+.node.on{border-color:var(--acc);background:var(--accsoft)}.node.off{opacity:.3;text-decoration:line-through}
+.arrow{align-self:center;padding:0 6px;color:var(--mute);font-size:22px}
+@media(max-width:700px){.arrow{transform:rotate(90deg);width:100%;text-align:center}}
+pre.code{background:var(--dark);color:#e9e5df;border-radius:14px;padding:18px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:0}
+pre.code .k{color:#ff9a66}pre.code .c{color:#8f8a83}pre.code span.hl{background:#5a2a12;outline:1px solid #ff7a3d;border-radius:3px}
+.msg{font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.reveal{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);text-align:start;color:var(--ink);width:100%}
+.reveal .a{display:none;margin-top:8px;color:var(--acc);font-weight:600}.reveal.open .a{display:block}
+.refs a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.refs a b{color:var(--ink);display:block}.refs a span{font-size:13px;overflow-wrap:anywhere}
+.big{font:800 clamp(56px,10vw,120px)/1 "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.cover{background:var(--dark);color:var(--darkink);justify-content:flex-end}
+.cover h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}.cover .lab{color:#ff9a66}
+.cover p{color:#c9c3ba;font-size:19px;max-width:60ch;margin:0}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.mock .mh{background:var(--soft);padding:8px 12px;font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.cmp{padding:12px;border:2px dashed var(--line);border-radius:10px;margin:8px;cursor:pointer;background:var(--card);text-align:start;width:calc(100% - 16px);color:var(--ink)}
+.cmp.on{border-color:var(--acc);border-style:solid;background:var(--accsoft)}
+.ph{margin:8px;border:1px solid var(--line);border-radius:12px;padding:4px 0}.ph>small{padding:0 12px;color:var(--mute);font-family:"Red Hat Mono",ui-monospace,monospace;font-size:12px}
+textarea,select{font:16px "Red Hat Text";border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);width:100%}
+details{background:var(--soft);border-radius:10px;padding:6px 12px;margin:4px 0}details details{background:var(--card)}
+summary{cursor:pointer;font-weight:600;padding:6px 0;font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--dark);color:var(--darkink)}
+.box{border-radius:12px;padding:14px;background:var(--soft);border:2px solid transparent;transition:.25s}
+.box.gone{opacity:.35}.box.gone b{text-decoration:line-through}.box.new{border-color:var(--acc);background:var(--accsoft)}
+.nest{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--card);text-align:start;width:100%;color:var(--ink)}
+.nest.on{border-color:var(--acc)}.nest .nest{margin-top:10px}
+.arch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:900px){.arch{grid-template-columns:minmax(0,1fr)}}
+.dg svg{width:100%;height:auto;display:block}.dg text{font-family:"Red Hat Text",system-ui,sans-serif}
+.dg .th{font-size:14px;font-weight:600;fill:var(--ink)}.dg .t{font-size:14px;fill:var(--ink)}.dg .ts{font-size:12px;fill:var(--mute)}.dg .arr{stroke:var(--mute);stroke-width:1.5;fill:none}
+.dg .c-purple>rect,.dg rect.c-purple{fill:light-dark(#EEEDFE,#3C3489);stroke:light-dark(#534AB7,#AFA9EC)}.dg .c-purple>.th{fill:light-dark(#3C3489,#EEEDFE)}.dg .c-purple>.ts{fill:light-dark(#534AB7,#CECBF6)}
+.dg .c-coral>rect,.dg rect.c-coral{fill:light-dark(#FAECE7,#712B13);stroke:light-dark(#993C1D,#F0997B)}.dg .c-coral>.th{fill:light-dark(#712B13,#FAECE7)}.dg .c-coral>.ts{fill:light-dark(#993C1D,#F5C4B3)}
+.dg .c-gray>rect,.dg rect.c-gray{fill:light-dark(#F1EFE8,#444441);stroke:light-dark(#5F5E5A,#B4B2A9)}.dg .c-gray>.th{fill:light-dark(#444441,#F1EFE8)}.dg .c-gray>.ts{fill:light-dark(#5F5E5A,#D3D1C7)}
+.dg .c-teal>rect,.dg rect.c-teal{fill:light-dark(#E1F5EE,#085041);stroke:light-dark(#0F6E56,#5DCAA5)}.dg .c-teal>.th{fill:light-dark(#085041,#E1F5EE)}.dg .c-teal>.ts{fill:light-dark(#0F6E56,#9FE1CB)}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <div class="brand">Arcsen Academy · <b>Session 6</b></div>
+  <div class="secs" id="secs"></div>
+  
+ </div>
+ <div class="prog"><i id="prog"></i></div>
+</header>
+<main id="main"><section class="slide" id="stage" aria-live="polite"></section></main>
+<nav class="foot"><button class="btn" id="prev">← Previous</button><span class="count" id="count"></span><button class="btn pri" id="next">Next →</button></nav>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const DOC='https://doc.sitecore.com/sai/en/developers/sitecoreai/',XP='https://doc.sitecore.com/xp/en/developers/';
+const tbl=(rows,hl=-1)=>`<div class="scroll"><table class="stack"><thead><tr>${rows[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r,i)=>`<tr data-i="${i}" class="${i===hl?'hl':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const cols=(l,li,r,ri)=>`<div class="cols"><div class="col"><h3>${l}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="col dk"><h3>${r}</h3><ul>${ri.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const refs=a=>`<div class="refs">${a.map(([t,u,m])=>`<a href="${u}" target="_blank" rel="noopener"><b>${t}${m?` <span class="chip">${m}</span>`:''}</b><span>${u}</span></a>`).join('')}</div>`;
+const reveals=a=>`<div style="display:grid;gap:10px">${a.map(([q,ans])=>`<button class="reveal"><b>${q}</b><div class="a">${ans}</div></button>`).join('')}</div>`;
+const wireReveals=el=>$$('.reveal',el).forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const codeb=(t,lang)=>`<div style="position:relative"><button class="btn copy" style="position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px;font-size:13px">Copy</button><pre class="code" style="padding-top:46px" data-code="${encodeURIComponent(t)}">${esc(t)}</pre></div>`;
+const checklist=a=>`<div style="display:grid;gap:8px">${a.map(x=>`<label class="panel row" style="cursor:pointer;flex-wrap:nowrap;padding:12px 14px;align-items:flex-start"><input type="checkbox" style="width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--acc)"><span>${x}</span></label>`).join('')}</div>`;
+const S=[];const add=(sec,lab,title,body,notes,init)=>S.push({sec,lab,title,body,notes:notes||'',init});
+const agenda=(a,note)=>[()=>`<div style="display:flex;height:46px;border-radius:10px;overflow:hidden">${a.map((x,i)=>`<button title="${x[1]}" data-i="${i}" class="seg" style="flex:${x[2]};border:0;border-inline-end:2px solid var(--card);background:${x[1]==='Break'?'var(--line)':x[1].startsWith('Lab')?'var(--acc)':'var(--ink)'};color:${x[1].startsWith('Lab')?'#fff':'var(--bg)'};font-size:12px;font-weight:600">${x[2]>=15?x[2]+'′':''}</button>`).join('')}</div>`+tbl([['Starts','Topic','Minutes'],...a.map(x=>[x[0],x[1],x[2]])]),note,el=>$$('.seg',el).forEach(b=>b.onclick=()=>{$$('tr',el).forEach(t=>t.classList.toggle('hl',t.dataset.i===b.dataset.i))})];
+const goals=g=>[()=>`<p class="lead">Tick each goal when you can do it.</p>${checklist(g.map((x,i)=>`<b style="color:var(--acc)">Goal ${i+1}.</b> ${x}`))}`,`Read the goals, and come back to them at the recap.`];
+const breakSlide=n=>add('Lab','PAUSE','15-minute break',()=>`<div class="big" id="clk" style="font-size:clamp(80px,16vw,180px)">15:00</div><div class="row"><button class="btn pri" id="cs">Start</button><button class="btn" id="cr">Reset</button></div><p class="lead">We resume with the lab.</p>`,n,
+el=>{let left=900,t=null;const r=()=>$('#clk',el).textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+$('#cs',el).onclick=()=>{if(t){clearInterval(t);t=null;$('#cs',el).textContent='Start'}else{t=setInterval(()=>{if(!$('#clk',el)){clearInterval(t);t=null;return}left=Math.max(0,left-1);r();if(!left){clearInterval(t);t=null}},1000);$('#cs',el).textContent='Pause'}};$('#cr',el).onclick=()=>{left=900;r()};r()});
+const LABURL='https://claude.ai/artifact/W6BVXZ5HuxAgyaavRxomsn';
+/* ================= SESSION 6 ================= */
+const wireCopy=el=>$$('.copy',el).forEach(b=>b.onclick=()=>{const t=decodeURIComponent(b.nextElementSibling.dataset.code);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}});
+const pick=(el,box,list,render,i0=0)=>{$(box,el).innerHTML=list.map((x,i)=>`<button class="cmp" data-i="${i}" style="width:100%;margin:4px 0">${x[0]}${x[1]?` <span class="chip">${x[1]}</span>`:''}</button>`).join('');const show=i=>{$$(box+' .cmp',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i));render(i)};$$(box+' .cmp',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(i0)};
+
+const breakTheory=n=>add('Break','PAUSE','15-minute break',()=>`<div class="big" id="clk" style="font-size:clamp(80px,16vw,180px)">15:00</div><div class="row"><button class="btn pri" id="cs">Start</button><button class="btn" id="cr">Reset</button></div><p class="lead">We resume with pages, Forms, the head, Edge and webhooks, then Lab 2.</p>`,n,
+el=>{let left=900,t=null;const r=()=>$('#clk',el).textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+$('#cs',el).onclick=()=>{if(t){clearInterval(t);t=null;$('#cs',el).textContent='Start'}else{t=setInterval(()=>{if(!$('#clk',el)){clearInterval(t);t=null;return}left=Math.max(0,left-1);r();if(!left){clearInterval(t);t=null}},1000);$('#cs',el).textContent='Pause'}};$('#cr',el).onclick=()=>{left=900;r()};r()});
+add('Start','','',()=>`<div class="lab">ARCSEN ACADEMY FOR SITECORE · SESSION 6</div><h1>Session 6 · Components end to end, pages, webhooks and the APIs</h1><p>Two labs. Lab 1 takes the Offer Card from its CMS definition to React and the Page builder, with a variant. Lab 2 builds page designs, wires real webhooks, queries Experience Edge and opens the pull request.</p><div class="row"><span class="chip">Use ← → or the buttons</span></div>`,
+``);
+add('Start','SESSION 6','The three-hour plan',...agenda([['00:00','Recap of Session 5',5],['00:05','Components: definition, six steps, variants',12],['00:17','Lab 1: the Offer Card end to end',55],['01:12','Break',15],['01:27','Pages, Forms, the head, Edge, webhooks, the pipeline',25],['01:52','Lab 2: pages, webhooks, queries, pull request',63],['02:55','Recap and what\'s next',5]],
+``));
+add('Start','LEARNING GOALS','What you will be able to do',...goals(["Define a component in SitecoreAI: rendering, datasource template and location, parameters, placeholders.","Write the React component and a variant, and use it in the Page builder.","Build partial designs and a page design mapped to a template.","Create a webhook event handler and a workflow webhook, and read their payloads.","Query Experience Edge: item, search, layout, redirects.","Explain Forms, dynamic placeholders, SSG/ISR/SSR, hosting and the pipeline.","Serialize everything new and open a pull request."]));
+add('Start','RECAP','Where we left off',()=>`<p class="lead">Answer first, then click.</p>`+reveals([['Item vs field language fallback?','Item: no version → show the fallback version. Field: version exists, field empty → show the fallback value.'],['Arabic alt text shows in English. What is missing?','An Arabic version of the media item.'],['Which workflow state is publishable?','Only the final state (Approved).'],['Who serves redirects in a headless site?','The head, from the redirect map stored in Sitecore.']]),
+``,wireReveals);
+
+add('Components','COMPONENT DEFINITION','What you set when you define a component',()=>`<p class="lead">Click a setting to see what it controls for authors.</p><div class="grid2"><div class="mock"><div class="mh">Json Rendering · Offer Card</div><div style="padding:8px" id="cd"></div></div><div class="panel" id="cdd" style="font-size:17px"></div></div>`,
+``,
+el=>{const F=[['Component Name','OfferCard','Becomes componentName in the layout JSON. Your React component must have exactly this name, or the page shows a missing-component box.'],['Datasource Template','Project/mona/Offer','Authors can only pick or create items of this template.'],['Datasource Location','falcon-mona/Data/Offers','Where "Select existing" looks and where "Create new" saves. A full path = one shared library. ./Data = a local folder under each page.'],['Parameters Template','Project/mona/Offer Card Parameters','Settings per placement (e.g. Show Discount Badge). They arrive in the layout JSON as params.'],['Available Renderings','Presentation/Available Renderings','Puts the component in the Page builder components panel.'],['Placeholder Settings','headless-main → Allowed Controls','Decides which placeholders accept it.']];
+pick(el,'#cd',F.map(f=>[`<b>${f[0]}</b><br><code style="font-size:12.5px">${f[1]}</code>`,'']),i=>$('#cdd',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${F[i][0]}</h3><p style="margin:0">${F[i][2]}</p>`)});
+add('Components','THE SIX-STEP LOOP','A component end to end',()=>`<p class="lead">Click each step. You did all six for Hero in Session 5; today you do them for the Offer Card.</p><div class="flow" id="lp"></div><div class="grid2" style="margin-top:12px"><div class="panel" id="lpd" style="font-size:17px"></div><div class="mock"><div class="mh">What the page shows</div><div style="padding:16px" id="lpv"></div></div></div>`,
+``,
+el=>{const L=[['1 · Datasource template','CMS','Fields the component needs: Offer with Title, Price, Image.'],['2 · Json Rendering','CMS','Component Name OfferCard, datasource template and location, parameters template.'],['3 · Allow it','CMS','Available Renderings and Placeholder Settings.'],['4 · React component','Code','src/components/OfferCard.tsx, exported with the same name, reading fields null-safely.'],['5 · Component map','Code','The generated component map registers OfferCard so the SDK finds it.'],['6 · Place, publish, verify','CMS + code','Drop it in the Page builder, publish, read the layout JSON, check EN and AR.']];let s=0;
+const r=()=>{$('#lp',el).innerHTML=L.map((x,i)=>`${i?'<span class="arrow">→</span>':''}<button class="node ${i===s?'on':''}" data-i="${i}" style="cursor:pointer">${x[0]}<small>${x[1]}</small></button>`).join('');$('#lpd',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${L[s][0]}</h3><p style="margin:0">${L[s][2]}</p>`;
+$('#lpv',el).innerHTML=s<3?'<span style="color:var(--mute)">Nothing yet: the component is not placed.</span>':s<5?'<div class="msg bad">Missing component: OfferCard. The layout JSON has it, but no React component is registered with that name.</div>':'<div class="panel"><b>Weekend in AlUla</b><br>from 1,450 SAR <span class="chip">−20%</span></div>';
+$$('#lp .node',el).forEach(b=>b.onclick=()=>{s=+b.dataset.i;r()})};r()});
+add('Components','COMPONENT STYLES','Variants and rendering parameters',()=>`<p class="lead">Same component, same content: switch the look.</p><div class="row"><span>Variant</span><button class="btn on" data-v="0">Default</button><button class="btn" data-v="1">Compact</button><button class="btn" data-v="2">Image left</button><label class="row" style="gap:6px;margin-inline-start:12px"><input type="checkbox" id="dk" style="width:20px;height:20px;accent-color:var(--acc)"> Dark background (parameter)</label></div><div id="cv" style="margin-top:12px"></div><div class="grid2" style="margin-top:12px"><div class="panel"><b>Variant</b>: a different layout of the same component, written in code as a named export. Authors pick it per placement.</div><div class="panel"><b>Rendering parameter</b>: a setting for one placement, stored in the layout as <code>params</code>.</div></div>`,
+``,
+el=>{let v=0;const r=()=>{const d=$('#dk',el).checked;const bg=d?'background:var(--dark);color:var(--darkink)':'background:var(--soft)';const img='<div style="background:var(--acc);opacity:.85;border-radius:10px;min-height:90px;flex:0 0 38%"></div>';const txt='<div><h3 style="font-size:22px;margin:0 0 6px">AlUla</h3><p style="margin:0">Ancient tombs and desert canyons.</p></div>';
+$('#cv',el).innerHTML=v===1?`<div style="${bg};border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center"><b>AlUla</b><span>· from 1450</span></div>`:v===2?`<div style="${bg};border-radius:14px;padding:16px;display:flex;gap:16px">${img}${txt}</div>`:`<div style="${bg};border-radius:14px;padding:16px">${img.replace('flex:0 0 38%','margin-bottom:12px')}${txt}</div>`;$$('[data-v]',el).forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
+$$('[data-v]',el).forEach(b=>b.onclick=()=>{v=+b.dataset.v;r()});$('#dk',el).onchange=r;r()});
+add('Lab 1','LAB 1 · 55 MINUTES','Lab 1: the Offer Card end to end',()=>`<div class="grid2"><div>${steps(["Part 1A (15 min): define it in SitecoreAI","Part 1B (20 min): OfferCard.tsx and a Compact variant","Part 1C (15 min): place it in the Page builder and test every rule","Part 1D (5 min): commit"])}</div><div class="col dk"><h3>Start from main</h3>${codeb(['git checkout main','git pull','git checkout -b session-06','cd head && npm run dev'].join('\n'))}<p style="margin-top:12px">Page builder on <b>Local host</b>, as in Session 5.</p></div></div>`,
+``);
+add('Lab 1','PART 1A','Define the Offer Card in SitecoreAI (15 min)',()=>`<div class="grid2"><div>${checklist(["<b>Parameters template:</b> in <code>/sitecore/templates/Project/mona</code> create <code>Offer Card Parameters</code>. Base template: <code>/sitecore/templates/System/Layout/Rendering Parameters/Standard Rendering Parameters</code>. Add <code>ShowDiscountBadge</code> (Checkbox)","<b>Rendering:</b> in <code>/sitecore/layout/Renderings/Project/mona</code> insert a <b>Json Rendering</b> <code>Offer Card</code>","Fill its fields as in the table on the right. Save","<b>Available Renderings:</b> <code>falcon-mona/Presentation/Available Renderings</code> → your group → add <code>Offer Card</code>","<b>Placeholder Settings:</b> <code>headless-main</code> → add <code>Offer Card</code> to <b>Allowed Controls</b>. Save","<b>Careful:</b> if Allowed Controls was <b>empty</b>, adding one rendering turns it into a whitelist and hides every other component. Leave it empty, or add the defaults too"])}</div>${tbl([['Field','Value'],['Component Name','<code>OfferCard</code>'],['Datasource Template','<code>/sitecore/templates/Project/mona/Offer</code>'],['Datasource Location','<code>/sitecore/content/mona/falcon-mona/Data/Offers</code>'],['Parameters Template','<code>/sitecore/templates/Project/mona/Offer Card Parameters</code>']])}</div>`,
+``);
+add('Lab 1','PART 1B','OfferCard.tsx and a Compact variant (20 min)',()=>`<div class="grid2"><div>${checklist(["Create <code>head/src/components/OfferCard.tsx</code> (right): the file name equals the Component Name","Match field names to your Offer template and the parameter to the layout JSON <code>params</code>","<code>Default</code> is the main look; <code>Compact</code> is a second named export: a variant","Save; restart <code>npm run dev</code> if the component map doesn't pick it up","In SitecoreAI: <code>falcon-mona/Presentation/Headless Variants</code> → insert a Variants item named <code>OfferCard</code> → insert a Variant Definition named <code>Compact</code>"])}</div><div>${codeb(`import { Text, NextImage, Field, ImageField } from '@sitecore-content-sdk/nextjs';
+
+type OfferCardProps = {
+  params: { [key: string]: string };
+  fields?: { Title: Field<string>; Price: Field<string>; Image: ImageField };
+};
+
+export const Default = ({ params, fields }: OfferCardProps) => {
+  if (!fields) return null;
+  const badge = params?.ShowDiscountBadge === '1';
+  return (
+    <article className="offer-card">
+      <NextImage field={fields.Image} width={400} height={240} />
+      {badge && <span className="badge">-20%</span>}
+      <Text tag="h3" field={fields.Title} />
+      <Text tag="p" field={fields.Price} />
+    </article>
+  );
+};
+
+export const Compact = ({ fields }: OfferCardProps) => {
+  if (!fields) return null;
+  return (
+    <article className="offer-card offer-card--compact">
+      <Text tag="strong" field={fields.Title} />
+      <Text tag="span" field={fields.Price} />
+    </article>
+  );
+};`)}</div></div>`,
+``);
+add('Lab 1','PART 1C','Place it in the Page builder and test every rule (15 min)',()=>`<div class="grid2"><div>${checklist(["Page builder (Local host) → AlUla → drag <b>Offer Card</b> into the main placeholder","The datasource dialog opens in <code>Data/Offers</code> and offers only Offer items: pick one","Try to pick a <b>Destination</b>: it isn't offered (Datasource Template)","In the component settings tick <b>Show Discount Badge</b>: the badge appears","Try to drop it into the header: not allowed (Placeholder Settings)","Add a second Offer Card on Jeddah with another offer, badge off, and switch its variant to <b>Compact</b>","Publish both pages; check Arabic on <code>localhost:3000/ar/…</code>; in the layout JSON find <code>componentName</code>, <code>dataSource</code>, <code>fields</code> and <code>params</code>"])}</div><div>${codeb(['query {','  layout(site: "falcon-mona", routePath: "/destinations/alula", language: "en") {','    item { rendered }','  }','}'].join('\n'))}<div class="panel" style="margin-top:12px"><span class="chip">What you proved</span><ul style="margin:8px 0 0;padding-inline-start:18px"><li>Component Name → <code>componentName</code> → <code>OfferCard.tsx</code></li><li>Datasource Template → only Offers offered</li><li>Datasource Location → where the picker opens</li><li>Parameters Template → <code>params</code></li><li>Placeholder Settings → only the main placeholder</li></ul></div></div></div>`,
+``);
+add('Lab 1','PART 1D','Commit (5 min)',()=>`<div class="grid2"><div>${checklist(["<code>git status</code>: <code>OfferCard.tsx</code> is there, <code>.env.local</code> is not","<code>git add head</code> → <code>git commit -m \"Offer Card: Default and Compact\"</code>","Keep <code>npm run dev</code> running for Lab 2"])}</div><div class="panel"><span class="chip">You just did all six steps</span><p style="margin:8px 0 0">Template, rendering, rules, React, component map, placed and verified, for a second component. From now on this loop is routine.</p></div></div>`,
+``);
+breakTheory('');
+add('Pages','PAGE STRUCTURE','A page = page design + its own content',()=>`<p class="lead">Pick a page design and a page. See which parts are shared and which belong to the page.</p><div class="row"><button class="btn on" data-g="0">Destination design</button><button class="btn" data-g="1">Landing design</button></div><div class="grid2"><div class="mock" id="pg"></div><div class="panel" style="font-size:17px"><p style="margin:0 0 10px"><b>Partial design</b>: a reusable block of components (header, footer, breadcrumb). Built once.</p><p style="margin:0 0 10px"><b>Page design</b>: a list of partial designs that frame a page.</p><p style="margin:0 0 10px"><b>Template mapping</b>: assign a page design to a page template, so every page of that type gets it.</p><p style="margin:0"><b>Where</b>: <code>falcon-mona/Presentation</code> → Partial Designs, Page Designs; built in the Page builder → Page designs.</p></div></div>`,
+``,
+el=>{const D=[['Header','shared'],['Breadcrumb','shared'],['Page content: AlUla hero, intro, offers','this page only'],['Footer','shared']];const L=[['Header','shared'],['Page content: campaign blocks','this page only'],['Newsletter form','shared'],['Footer','shared']];
+const show=g=>{const P=g?L:D;$('#pg',el).innerHTML=`<div class="mh">${g?'Landing page · Summer campaign':'Destination page · AlUla'}</div>`+P.map(p=>`<div class="cmp ${p[1]==='shared'?'':'on'}" style="cursor:default">${p[0]} <span class="chip">${p[1]}</span></div>`).join('');$$('[data-g]',el).forEach(b=>b.classList.toggle('on',+b.dataset.g===g))};$$('[data-g]',el).forEach(b=>b.onclick=()=>show(+b.dataset.g));show(0)});
+add('Components','FORMS','Forms in SitecoreAI',()=>`<div class="grid2"><div>${steps(["<b>Build</b>: the Forms builder (a design tool in SitecoreAI) lets marketers drag fields, set validation and layout. Needs an Advanced User or Admin role.","<b>Place</b>: authors drop the form into a page with the Form component in the Page builder, like any component.","<b>Render</b>: the head renders it; the Content SDK supports Forms through the Context ID.","<b>Submit</b>: submissions go to a <b>webhook</b> you configure (a CRM, an email service, your own API). Forms has its own webhook list with authentication options and a Test webhook button.","<b>Measure</b>: views and submissions appear in the Forms analytics dashboard."])}</div><div class="panel"><span class="chip">Developer's job</span><ul style="margin:8px 0 0;padding-inline-start:18px"><li>Make the head render forms and send events</li><li>Build and secure the webhook endpoint</li><li>Never store personal data in the CMS</li><li>Test in both languages</li></ul><span class="chip" style="margin-top:12px">Falcon Air</span><p style="margin:8px 0 0">A "Newsletter" form in the footer partial, posting to a mailing-list webhook.</p></div></div>`,
+``);
+
+add('The head','DYNAMIC PLACEHOLDERS','Containers without code per layout',()=>`<p class="lead">Add a two-column container twice to one page. Switch between static and dynamic keys.</p><div class="row"><button class="btn on" data-d="0">Static keys</button><button class="btn" data-d="1">Dynamic keys</button></div><div class="grid2" style="margin-top:12px"><div class="mock" id="dpv"></div><div class="panel" id="dpd" style="font-size:17px"></div></div><div class="panel" style="margin-top:12px"><span class="chip">How</span> the container's React code renders <code>column-1-{DynamicPlaceholderId}</code>; Placeholder Settings use the key <code>column-1-{*}</code> so the allowed components apply to every copy.</div>`,
+``,
+el=>{const show=d=>{const k=(c,n)=>d?`column-${c}-${n}`:`column-${c}`;const box=(n,a,b)=>`<div style="display:flex;gap:8px;margin:8px 0"><div class="panel" style="flex:1;margin:0"><code>${k(1,n)}</code><br>${a}</div><div class="panel" style="flex:1;margin:0"><code>${k(2,n)}</code><br>${b}</div></div>`;
+$('#dpv',el).innerHTML=`<div class="mh">Home · two Columns containers</div><div style="padding:8px">${d?box(1,'Offer Card: AlUla','Offer Card: Riyadh')+box(2,'Rich text: baggage','Image: lounge'):box(1,'Offer Card: AlUla<br>Rich text: baggage','Offer Card: Riyadh<br>Image: lounge')+box(2,'Offer Card: AlUla<br>Rich text: baggage','Offer Card: Riyadh<br>Image: lounge')}</div>`;
+$('#dpd',el).innerHTML=d?'<b>Dynamic</b>: each container gets its own ID, so its placeholders are unique. Each column shows only what was dropped into it.':'<b>Static</b>: both containers expose the same placeholder name, so whatever you add to column-1 appears in both containers. Broken.';$$('[data-d]',el).forEach(b=>b.classList.toggle('on',+b.dataset.d===d))};$$('[data-d]',el).forEach(b=>b.onclick=()=>show(+b.dataset.d));show(0)});
+add('The head','RENDERING STRATEGIES','SSG, ISR or SSR: choose deliberately',()=>`<p class="lead">Pick a Falcon Air page. Which strategy fits?</p><div class="grid2"><div class="mock"><div class="mh">Pages</div><div style="padding:8px" id="rs"></div></div><div class="panel" id="rsd" style="font-size:17px"></div></div>${tbl([['Strategy','When HTML is made','Good for'],['SSG','At build time','Pages that rarely change'],['ISR','At build, then regenerated after a time or on a publish webhook','Most CMS pages: fast and fresh enough'],['SSR','On every request','Per-request data, cookies, live status']])}`,
+``,
+el=>{const P=[['About us','SSG','Changes a few times a year. Build once; a publish webhook can trigger a rebuild.'],['Destination pages','ISR','Many pages, edited often. Serve from cache and regenerate after publishing.'],['Home with personalization','ISR + middleware','The variant is chosen at request time by middleware; each variant can still be cached.'],['Flight status','SSR or client fetch','Live data from an airline API, never stored in the CMS. Render per request or fetch in the browser.'],['Offers search results','SSR or client','Depends on the query string; can\'t be pre-built.']];
+pick(el,'#rs',P.map(p=>[p[0],p[1]]),i=>$('#rsd',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${P[i][1]}</h3><p style="margin:0">${P[i][2]}</p>`)});
+add('The head','HOSTING','Where the head lives',()=>`${tbl([['Host','Runs','Notes'],['SitecoreAI Deploy · editing host','The head used by the Page builder for editing','Built from your repo with the CM; authors see your real components'],['Vercel','The public site','Common default: preview deployment per pull request, ISR built in'],['Netlify, Azure, AWS, any Node host','The public site','Supported too; you configure caching and ISR yourself']])}<div class="grid2" style="margin-top:12px"><div class="panel"><span class="chip">Every host needs</span><p style="margin:8px 0 0"><code>SITECORE_EDGE_CONTEXT_ID</code> (Live for production), <code>NEXT_PUBLIC_DEFAULT_SITE_NAME</code>, the editing secret if it serves editing, and your custom variables.</p></div><div class="panel"><span class="chip">Deploy app</span><p style="margin:8px 0 0">Projects → environments (dev, test, prod) → deployments and logs; Context IDs; editing hosts. One project per solution.</p></div></div>`,
+``);
+
+add('APIs','EXPERIENCE EDGE','What is on Edge, and how you ask for it',()=>`${tbl([['Query','Returns','Used for'],['<code>item(path, language)</code>','One item and its fields','Data items: destinations, offers'],['<code>item { children }</code>','Child items, paged','Lists: all destinations'],['<code>search(where: …)</code>','Items matching filters (template, path, field)','Lists across folders, filters'],['<code>layout(site, routePath, language)</code>','The full layout JSON of a page','What the head renders'],['<code>site { siteInfo { routes } }</code>','All page routes of a site','Sitemaps, static paths'],['<code>site { siteInfo { redirects } }</code>','The redirect map','Middleware redirects']])}<div class="grid2" style="margin-top:12px"><div class="panel"><span class="chip">Preview vs Delivery</span><p style="margin:8px 0 0">Same schema. Preview sees drafts; Delivery only published content. Use Delivery for anything public.</p></div><div class="panel"><span class="chip">Good habits</span><p style="margin:8px 0 0">Ask only for fields you use; page with <code>first</code> and <code>after</code>; Edge is read-only and heavily cached.</p></div></div>`,
+``);
+add('APIs','BOTH DIRECTIONS','Write APIs and webhooks',()=>`<p class="lead">Click a direction.</p><div class="grid2"><div class="mock"><div class="mh">Integrations</div><div style="padding:8px" id="wa"></div></div><div class="panel" id="wad" style="font-size:17px"></div></div>`,
+``,
+el=>{const W=[['Read: Edge GraphQL','out','The head and other channels (mobile, kiosks) read published content.'],['Write: Authoring and Management GraphQL API','in','Create and update items, run publishing, from scripts or other systems. Needs an authenticated token (client credentials). Use it for imports, e.g. 200 airports from a CSV.'],['CMS webhooks','out','Webhook event handlers (item created, saved…), workflow submit actions (notify on approval) and validation actions (an external check that can stop a workflow command). Configured under /sitecore/system/Webhooks; developer or admin role.'],['Edge webhooks','out','Fire after publishing reaches Edge (OnEnd: once per job; OnUpdate: with the changed items). Use them to rebuild or revalidate the head, purge a CDN or update a search index. A webhook failing 10 times in a row is disabled.'],['Forms webhooks','out','Send form submissions to a CRM or your API.'],['Live data','none','Flight status, prices from booking systems: fetch in the head from the source API. Don\'t copy live data into the CMS.']];
+pick(el,'#wa',W.map(w=>[w[0],w[1]]),i=>$('#wad',el).innerHTML=`<h3 style="font-size:20px;margin-bottom:8px">${W[i][0]}</h3><p style="margin:0">${W[i][2]}</p>`)});
+add('APIs','WEBHOOKS','Webhooks: SitecoreAI tells other systems what happened',()=>`<p class="lead">Click a kind of webhook.</p><div class="grid2"><div class="mock"><div class="mh">Kinds of webhooks</div><div style="padding:8px" id="wh"></div></div><div class="panel" id="whd" style="font-size:17px"></div></div><div class="panel" style="margin-top:12px"><span class="chip">Rule 1</span> <b>Always add a Rule.</b> Without one, an event from <b>any</b> item sends a request: in our shared environment, every classmate's save would hit your endpoint. <span class="chip">Rule 2</span> Webhooks notify; the business logic runs in the receiving service.</div>`,
+``,
+el=>{const W=[['Webhook event handler','CMS','Under /sitecore/system/Webhooks. Fires on system events such as item:added, item:saved, item:deleted, item:moved and publishing events. Fields: Events, Rule (which items), Url, Serialization Type (JSON or XML), Authorization, Enabled. Lab 2C.'],['Webhook submit action','Workflow','Inserted in a workflow state or command. Fires when an item enters that state or the command runs, e.g. notify the marketing channel when a page is Approved. Lab 2C.'],['Webhook validation action','Workflow','An external service checks the item before a workflow command completes, e.g. a legal or brand check, and can stop it.'],['Experience Edge webhooks','After publishing','Created with the Edge admin API. OnEnd fires once per publishing job; OnUpdate lists the changed items. Use it to revalidate the head, purge a CDN or update a search index. Instructor demo today.'],['Forms webhooks','Submissions','Each form posts its submissions to a webhook you configure in Forms: a CRM, an email tool or your API.'],['The receiving side','Your service','An HTTPS endpoint that checks a secret, answers fast (2xx), and does the work afterwards. In the graduation project: your .NET service.']];
+pick(el,'#wh',W.map(w=>[w[0],w[1]]),i=>$('#whd',el).innerHTML=`<h3 style="font-size:20px;margin-bottom:8px">${W[i][0]}</h3><p style="margin:0">${W[i][2]}</p>`)});
+add('APIs','THE PIPELINE','From pull request to live, no hands',()=>`<p class="lead">Click a stage.</p><div class="flow" id="pp"></div><div class="panel" id="ppd" style="font-size:17px;margin-top:12px"></div><div class="panel" style="margin-top:12px"><span class="chip">Component Definition of Done</span> CMS definition serialized · React component null-safe and editable · variants and params work · English and Arabic checked · layout JSON checked · reviewed pull request · green pipeline.</div>`,
+``,
+el=>{const P=[['Pull request','A branch with code and serialized YAML. A teammate reviews it.'],['Checks','CI runs lint, type check, build and tests, and dotnet sitecore ser validate. Red means no merge.'],['Merge to main','Main is always deployable.'],['Deploy CM','SitecoreAI Deploy builds the environment and pushes serialized items (xmcloud.build.json decides what).'],['Deploy head','The host (e.g. Vercel) builds the head with the Live Context ID.'],['Smoke test','Open key pages in English and Arabic; check a redirect and the sitemap.']];let s=0;
+const r=()=>{$('#pp',el).innerHTML=P.map((p,i)=>`${i?'<span class="arrow">→</span>':''}<button class="node ${i===s?'on':''}" data-i="${i}" style="cursor:pointer">${p[0]}</button>`).join('');$('#ppd',el).textContent=P[s][1];$$('#pp .node',el).forEach(b=>b.onclick=()=>{s=+b.dataset.i;r()})};r()});
+add('APIs','CHECK YOURSELF','Before Lab 2',()=>reveals([['What did you edit in Lab 1 to change how Offer Card looks without changing its content?','The variant (Compact) or a rendering parameter.'],['Two Columns containers show the same content. Why?','Static placeholder keys; use dynamic placeholders.'],['Destination pages are edited daily. SSG, ISR or SSR?','ISR, revalidated after publishing.'],['You must notify marketing when a page is approved. Which webhook?','A webhook submit action on the Approved state.'],['Your head must rebuild after a publish. What triggers it?','An Experience Edge webhook.'],['What happens if a webhook event handler has no Rule?','Every matching event from any item sends a request.']]),
+``,wireReveals);
+add('APIs','SESSION 6','Study references',()=>refs([['Context ID environment variables','https://doc.sitecore.com/sai/en/developers/sitecoreai/context-id-environment-variables.html'],['The Sitecore configuration file (Content SDK)','https://doc.sitecore.com/sai/en/developers/content-sdk/10/the-sitecore-configuration-file.html'],['Deploy your front end to Vercel','https://doc.sitecore.com/sai/en/developers/sitecoreai/front-end-hosting-applications/deploy-your-front-end-application-to-vercel/deploy-your-front-end-application-to-vercel.html'],['Webhooks (CMS and workflow)','https://doc.sitecore.com/xmc/en/developers/xm-cloud/webhooks.html'],['Edge webhook objects','https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/webhook-objects.html'],['Forms: work with webhooks','https://doc.sitecore.com/sai/en/users/sitecoreai/design-components/forms/edit-form-settings/work-with-webhooks.html'],['Webhooks','https://doc.sitecore.com/sai/en/developers/sitecoreai/content-modeling-and-presentation/workflow/webhooks.html'],['Webhook event handler fields','https://doc.sitecore.com/sai/en/developers/sitecoreai/webhook-event-handler-configuration-fields.html']]),
+``);
+
+add('Lab 2','LAB 2 · 63 MINUTES','Lab 2: pages, webhooks, queries, pull request',()=>`<div class="grid2"><div>${steps(["Part 2A (12 min): header and footer partial designs","Part 2B (12 min): a Destination page design mapped to the template","Part 2C (20 min): a webhook event handler and a workflow webhook","Part 2D (13 min): the Edge query pack","Part 2E (6 min): serialize and open the pull request","Optional: a Newsletter form; receive webhooks in your own head"])}</div><div class="col dk"><h3>Before you start</h3><ul><li>Work on falcon-&lt;name&gt;, branch session-06</li><li>UI labels can differ slightly: look for the closest match</li><li>Publish at the end of each part</li><li>Webhooks: test content only, always with a Rule</li></ul></div></div>`,
+``);
+add('Lab 2','PART 2A','Header and footer partial designs (12 min)',()=>`<div class="grid2"><div>${checklist(["Page builder → <b>Page designs</b> → <b>Partial designs</b> → create <code>Header</code>","Add a navigation (or link list) component and a logo image from your media folder","Create <code>Footer</code> with a rich text (contact, copyright) and links","In Content Editor, find both under <code>falcon-mona/Presentation/Partial Designs</code>","Publish the partial designs"])}</div><div class="panel"><span class="chip">Tip</span><p style="margin:8px 0 0">Build the partial once and reuse it. Destination-specific content belongs on the page, not in a partial.</p></div></div>`,
+``);
+add('Lab 2','PART 2B','A page design for destination pages (12 min)',()=>`<div class="grid2"><div>${checklist(["Page builder → Page designs → create <code>Destination design</code>","Add the <b>Header</b> and <b>Footer</b> partial designs","Map the design to your destination <b>page template</b>","Create a new destination page from your branch: <code>Muscat</code>. It gets header and footer automatically","Change the footer text once; check AlUla, Jeddah and Muscat all show it","Publish"])}</div><div class="panel"><span class="chip">Proof</span><p style="margin:8px 0 0">Screenshot Muscat showing a header and footer it never had to add.</p></div></div>`,
+``);
+add('Lab 2','PART 2C · 1 OF 2','A webhook event handler (12 min)',()=>`<div class="grid2"><div>${checklist(["Open <b>webhook.site</b> in a new tab and copy <b>your unique URL</b> (a public test inbox: test content only)","Content Editor → <code>/sitecore/system/Webhooks</code> → Insert → <b>Webhook Event Handler</b>: <code>Falcon mona destination saved</code>","Fill the fields as in the table on the right. Save","Edit <b>Riyadh</b>'s summary and save","On webhook.site, open the request: find <code>EventName</code>, the <code>Item</code> and the <code>Changes</code>","Save an item <b>outside</b> your Destinations folder: no request arrives. That's your Rule working"])}</div>${tbl([['Field','Value'],['Events','<code>item:saved</code>'],['Rule','where the item is a descendant of <code>falcon-mona/Data/Destinations</code>'],['Url','your webhook.site URL'],['Serialization Type','JSON'],['Enabled','ticked']])}</div>`,
+``);
+add('Lab 2','PART 2C · 2 OF 2','A workflow webhook, and the publish webhook (8 min)',()=>`<div class="grid2"><div>${checklist(["Open <code>Falcon workflow mona</code> → the <b>Approved</b> state → Insert → <b>Webhook Submit Action</b>","Url: your webhook.site URL; Serialization Type: JSON. Save","Create a destination <code>Petra</code>, Submit and Approve it","On webhook.site: a second request, with the workflow, the states and the item","<b>Instructor demo:</b> an Experience Edge webhook (OnEnd) points at a shared inbox on screen. Publish your page and watch it fire"])}</div><div class="panel"><span class="chip">Where this goes</span><p style="margin:8px 0 0">In the graduation project, these requests go to <b>your .NET service</b>: it checks a secret, then tells the head to revalidate, updates search or notifies a channel.</p><span class="chip" style="margin-top:12px">Optional stretch</span><p style="margin:8px 0 0">Receive it in your own head: see the extras slide.</p></div></div>`,
+``);
+add('Lab 2','PART 2D','The Edge query pack (13 min)',()=>`<p class="lead">Run each query in the Delivery IDE (after publishing). Replace <b>mona</b>. Run the four core ones (1 Item, 3 Search, 4 Layout, 6 Redirects); 2 and 5 are extras. Save them in <code>docs/query-pack.graphql</code>.</p><div class="row" id="qt"></div><div class="grid2" style="margin-top:12px"><div id="qc"></div><div class="panel" id="qd" style="font-size:17px"></div></div>`,
+``,
+el=>{const Q=[['1 · Item','query {\n  item(path: "/sitecore/content/mona/falcon-mona/Data/Destinations/AlUla", language: "en") {\n    name\n    summary: field(name: "Summary") { value }\n    image: field(name: "Image") { jsonValue }\n  }\n}','One item with only the fields you need. Run it again with language "ar".'],['2 · Children','query {\n  item(path: "/sitecore/content/mona/falcon-mona/Data/Destinations", language: "en") {\n    children(first: 10) {\n      total\n      pageInfo { hasNext endCursor }\n      results { name path }\n    }\n  }\n}','A list, paged. If hasNext is true, pass endCursor as after to get the next page.'],['3 · Search','query {\n  search(\n    where: {\n      AND: [\n        { name: "_templates", value: "<destination template id>", operator: CONTAINS }\n        { name: "_language", value: "en" }\n      ]\n    }\n    first: 10\n  ) {\n    total\n    results { name path }\n  }\n}','Items of one template, wherever they are. Add more conditions to filter.'],['4 · Layout','query {\n  layout(site: "falcon-mona", routePath: "/destinations/alula", language: "ar") {\n    item { rendered }\n  }\n}','The page as the head receives it. Find your Offer Card and its Arabic fields.'],['5 · Routes','query {\n  site {\n    siteInfo(site: "falcon-mona") {\n      routes(language: "en", first: 20) {\n        total\n        results { routePath }\n      }\n    }\n  }\n}','Every page route: what a sitemap and static generation use.'],['6 · Redirects','query {\n  site {\n    siteInfo(site: "falcon-mona") {\n      redirects { pattern target redirectType }\n    }\n  }\n}','The redirect map from Session 5. Your /alula-tours rule should be here.']];
+$('#qt',el).innerHTML=Q.map((q,i)=>`<button class="btn" data-i="${i}">${q[0]}</button>`).join('');
+const show=i=>{$('#qc',el).innerHTML=codeb(Q[i][1]);$('#qd',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${Q[i][0]}</h3><p style="margin:0">${Q[i][2]}</p>`;$$('#qt button',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i));wireCopy(el)};$$('#qt button',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0)});
+add('Lab 2','PART 2E','Serialize and open the pull request (6 min)',()=>`<div class="grid2"><div>${checklist(["Add your webhook to <code>authoring/mona.module.json</code> (right)","<code>dotnet sitecore ser pull -n &lt;env&gt;</code>: partials, page designs, the Offer Card rendering, its parameters template, the variant and the webhook arrive as YAML","<code>dotnet sitecore ser validate</code>","Add <code>docs/query-pack.graphql</code>; commit; push; open the pull request with screenshots"])}</div><div>${codeb('{ "name": "webhooks", "path": "/sitecore/system/Webhooks/Falcon mona destination saved" }')}<div class="panel" style="margin-top:12px"><span class="chip">Careful</span> include your own webhook item by full path, never the whole Webhooks folder.</div></div></div>`,
+``);
+add('Lab 2','OPTIONAL','Extras for fast finishers',()=>`<div class="grid2"><div class="panel"><h3 style="font-size:20px;margin-bottom:8px">Receive the webhook in your head</h3>${codeb(`// head/src/app/api/webhooks/sitecore/route.ts
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function POST(req: NextRequest) {
+  const secret = req.headers.get('x-webhook-secret');
+  if (secret !== process.env.WEBHOOK_SECRET) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  }
+  const body = await req.json();
+  console.log(body.EventName, body.Item?.Path);
+  return NextResponse.json({ ok: true });
+}`)}<p style="margin:8px 0 0">Expose it with a tunnel (cloudflared or ngrok), point your webhook's Url at <code>https://&lt;tunnel&gt;/api/webhooks/sitecore</code> and add the secret header through the webhook's Authorization.</p></div><div class="panel"><h3 style="font-size:20px;margin-bottom:8px">A Newsletter form</h3>${checklist(["Open <b>Forms</b> (Advanced User or Admin role)","Create <code>Newsletter mona</code>: email (required), first name, consent","Add it to your Footer partial with the Form component","Point its webhook at your webhook.site URL and submit once"])}</div></div>`,
+``);
+add('Lab 2','RECAP','Five questions',()=>reveals([['Your Offer Card picker only showed offers from Data/Offers. Which two settings did that?','Datasource Template and Datasource Location.'],['What makes Compact a variant and not a new component?','Same rendering and content, a second named export plus a variant definition.'],['Why did Muscat get a header and footer automatically?','Its template is mapped to the Destination page design.'],['Saving an item outside Destinations sent no request. Why?','The webhook\'s Rule limits it to that folder.'],['Which query did the head use to render AlUla in Arabic?','layout(site, routePath, language: "ar")']]),
+``,wireReveals);
+add('Lab 2','WHAT\'S NEXT','Week 4 and the graduation project',()=>`<div class="grid2"><div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Session 7 · More head</h3><p style="margin:0">A Columns container with dynamic placeholders, component variants, partial designs rendered in React, personalization and A/B tests you can see live, and the sitemap.</p></div><div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Session 8 · Delivery and integration</h3><p style="margin:0">A flight-status component, the publish webhook into a real service, an import with the Authoring API, search, CI on pull requests, a deployment, and <b>graduation project teams</b>.</p></div></div>${checklist(["Finish Lab 1 and Lab 2 and open the <code>session-06</code> pull request","Review a classmate's pull request, then merge yours into <code>main</code> before Session 7","Keep your head running: pull the latest content and check AlUla and Jeddah in both languages","Think of a project idea for your team: a two-language site"])}`,
+``);
+
+/* ---------- engine ---------- */
+let cur=0,notesOn=false;const NOTES=!!$('#notes');
+const secs=[...new Set(S.map(x=>x.sec))];
+$('#secs').innerHTML=secs.map(x=>`<button data-s="${x}">${x}</button>`).join('');
+$$('#secs [data-s]').forEach(b=>b.onclick=()=>go(S.findIndex(x=>x.sec===b.dataset.s)));
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur],st=$('#stage');
+ st.className='slide'+(cur===0?' cover':'');st.innerHTML=(s.lab&&cur?`<div class="lab">${s.lab}</div>`:'')+(s.title?`<h2>${s.title}</h2>`:'')+s.body();
+ try{s.init&&s.init(st)}catch(e){console.error(e)}
+ $$('.copy',st).forEach(b=>b.onclick=()=>{const t=decodeURIComponent(b.nextElementSibling.dataset.code);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}});
+ if(NOTES)$('#notes').innerHTML=`<h3>Speaker notes · slide ${cur+1}</h3>`+s.notes.replace(/</g,'&lt;');
+ $('#count').textContent=(cur+1)+' / '+S.length;$('#prog').style.width=((cur+1)/S.length*100)+'%';
+ $('#prev').disabled=cur===0;$('#next').disabled=cur===S.length-1;
+ $$('#secs [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s.sec));
+ const h='s'+(cur+1);if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);window.scrollTo({top:0})};
+const setNotes=v=>{if(!NOTES)return;notesOn=v;$('#notes').hidden=!v;$('#main').classList.toggle('notes-open',v);$('#notesBtn').classList.toggle('on',v);$('#notesBtn').setAttribute('aria-pressed',v)};
+if(NOTES)$('#notesBtn').onclick=()=>setNotes(!notesOn);
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);if(NOTES&&(e.key==='n'||e.key==='N'))setNotes(!notesOn)});
+const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?+m[1]-1:0};
+window.addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)go(i)});
+go(fromHash());
+}
+</script>
+</body>
+</html>

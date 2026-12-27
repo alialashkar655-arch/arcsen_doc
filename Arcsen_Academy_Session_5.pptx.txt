@@ -1,0 +1,1243 @@
+## Slide 1
+
+ARCSEN ACADEMY FOR SITECORE · SESSION 5
+
+Session 5
+Running content,
+and your first code
+
+The Next.js head and your Hero, then languages, workflow, security, SEO, AEO and the AI layer, applied in SitecoreAI and proven in code
+3 hours including a 15-minute break
+
+## Slide 2
+
+THE NEW PLAN
+
+Four weeks of sessions, then the graduation project
+
+2
+
+Week
+Status
+Sessions
+Week 1
+Done
+Sessions 1–2: web foundations, CMS concepts, first site in SitecoreAI
+Week 2
+Done
+Sessions 3–4: presentation, content modeling, serialization and Git
+Week 3
+Now
+Session 5: the head and your Hero, languages, workflow, security, SEO, AEO, AI · Session 6: page designs, components end to end, Forms, Edge APIs, pipeline
+Week 4
+Next
+Session 7: more React, dynamic placeholders, personalization and A/B tests · Session 8: integration, CI and deployment, project kickoff
+Weeks 5–8
+Project
+Graduation project in teams, weekly demos, Saturday clinics
+
+## Slide 3
+
+SESSION 5
+
+The three-hour plan
+
+3
+
+Elapsed time
+Topic
+00:00–00:05
+Recap and the new plan
+00:05–00:15
+The head: what runs where, the starter, Context IDs, media
+00:15–01:10
+Lab 1: the Next.js head and your Hero
+01:10–01:25
+Break
+01:25–01:43
+Languages, workflow, multisite, security
+01:43–01:55
+SEO, AEO, analytics and the AI layer
+01:55–02:55
+Lab 2: fallback, workflow, redirects, in SitecoreAI and in code
+02:55–03:00
+Recap
+
+## Slide 4
+
+LEARNING GOALS
+
+What you will be able to do
+
+4
+
+01
+
+Run the Next.js head locally, connect it with a Context ID, and connect the Page builder to it.
+
+02
+
+Write a React component that renders fields, media, parameters and a dictionary label.
+
+03
+
+Configure language fallback and Arabic content, and show RTL in code.
+
+04
+
+Build an approval workflow and prove the difference between Preview and Live.
+
+05
+
+Explain multisite, roles and access rights, SEO, AEO, analytics and the AI layer.
+
+06
+
+Show redirects, metadata and JSON-LD working in your head, and open a pull request.
+
+## Slide 5
+
+RECAP
+
+Where we left off
+
+5
+
+01
+
+In SitecoreAI, what replaced the CD servers and the web database?
+
+02
+
+Droplink or Multilist: what is the difference?
+
+03
+
+What does ser pull do? And ser push?
+
+04
+
+Why must module includes stay under your own name?
+
+## Slide 6
+
+THE HEAD
+
+The headless contract: what runs where
+
+6
+
+ONE REQUEST, STEP BY STEP
+
+WHAT LIVES WHERE
+
+1. A visitor opens /ar/destinations/alula
+
+2. The head's route and middleware pick site, language, redirects
+
+3. The head asks Experience Edge for the layout JSON in Arabic
+
+4. Each componentName maps to a React component; HTML is returned
+
+Git (your repo): the Next.js head and serialized items
+
+SitecoreAI (SaaS): content, templates, renderings, page designs
+
+Experience Edge: published JSON, media and GraphQL, served globally
+
+## Slide 7
+
+THE STARTER
+
+The Next.js starter, folder by folder
+
+7
+
+File or folder
+What it is
+src/app/[site]/[locale]/[[...path]]/
+One catch-all route renders every page of every site and language
+src/components/
+Your code: one file per component (Hero.tsx, OfferCard.tsx)
+.sitecore/component-map.ts
+Generated: maps componentName strings to React components; don't edit by hand
+sitecore.config.ts
+Central SDK configuration: Context ID, site, language, multisite, redirects
+middleware / proxy
+Runs before rendering: site, redirects, personalization, locale
+.env.local
+Context ID, site name, editing secret; never committed
+package.json
+npm run dev, build, start, lint
+
+## Slide 8
+
+CONTEXT IDS
+
+Where your .env comes from
+
+8
+
+.ENV.LOCAL
+
+THREE CLASSIC ERRORS
+
+Wrong or missing Context ID: every request fails
+
+Site name doesn't match: 404 everywhere
+
+Live ID but nothing published: empty pages
+
+Treat the Context ID as a secret; NEXT_PUBLIC_ goes to the browser
+
+# head/.env.local  (never commit this file)
+ 
+SITECORE_EDGE_CONTEXT_ID=<preview or live id>
+NEXT_PUBLIC_DEFAULT_SITE_NAME=falcon-mona
+SITECORE_EDITING_SECRET=<editing secret>
+ 
+# Preview: drafts too  -> laptops
+# Live: published only -> production
+ 
+# Deploy -> project -> environment
+#   -> Developer settings
+
+## Slide 9
+
+MEDIA
+
+Images and files live in the Media Library
+
+9
+
+Part
+What to know
+Project/mona/falcon-mona
+Your site's media folder; keep your uploads inside it
+A shared folder (optional)
+Logos both sites use: reference them, don't upload twice
+A media item
+An item with fields (Alt, Width, Height, Extension) plus the file; serialize, publish, secure it
+Alt text
+Per language: add an Arabic version of the media item and write Arabic alt
+Image field on a page
+A reference to a media item; jsonValue returns its URL and alt for the language
+Delivery
+Publishing sends media to Edge; the head gets a CDN URL, never the CM host
+
+## Slide 10
+
+LAB 1 · 55 MINUTES
+
+Lab 1: the Next.js head and your Hero
+
+10
+
+PARTS
+
+YOU NEED
+
+1A (20 min): run the head and connect the Page builder to it
+
+1B (10 min): media with alt text for your Hero
+
+1C (25 min): your Hero in React, then drag it in the Page builder
+
+Start with: git checkout -b session-05
+
+Node.js 22 LTS, VS Code, Git, your falcon-mona repo
+
+Third-party cookies allowed in your browser
+
+Preview Context ID and editing secret (shared privately)
+
+Never commit .env.local
+
+## Slide 11
+
+PART 1A
+
+Run the head and connect the Page builder (20 min)
+
+11
+
+01
+
+Copy the Skate Park starter into your repo as head/ (next slide), then npm install
+
+02
+
+Create head/.env.local with the Preview Context ID, your site name and the editing secret
+
+03
+
+npm run dev, then open http://localhost:3000: your Home renders from SitecoreAI
+
+04
+
+Page builder: editing host selector (top left) → Local host → http://localhost:3000/ → Save
+
+05
+
+Open AlUla: the assignment's intro component renders from your laptop; Hero is still missing
+
+06
+
+git status: .env.local must NOT appear
+
+## Slide 12
+
+PART 1A
+
+Commands: add the starter as head/
+
+12
+
+TERMINAL
+
+ONLY YOU
+
+Local host changes the Page builder in your browser only
+
+Classmates keep the shared editing host
+
+Switch back any time: Default editing host
+
+# macOS / Linux, from the root of falcon-mona
+git clone --depth 1 \
+  https://github.com/Sitecore/xmcloud-starter-js.git ../starter
+cp -r ../starter/examples/kit-nextjs-skate-park ./head
+ 
+# Windows PowerShell
+git clone --depth 1 https://github.com/Sitecore/xmcloud-starter-js.git ..\starter
+Copy-Item -Recurse ..\starter\examples\kit-nextjs-skate-park .\head
+ 
+cd head
+npm install
+npm run dev
+
+## Slide 13
+
+PART 1B
+
+Media with alt text for your Hero (10 min)
+
+13
+
+01
+
+Media library/Project/mona/falcon-mona → insert Media folder Destinations → Upload 2 images under 500 KB
+
+02
+
+Fill Alt in English; add an Arabic version of each media item and fill Arabic Alt
+
+03
+
+Open your Hero datasource on AlUla and set its Image to the AlUla media item
+
+04
+
+Publish the media folder and the items in both languages
+
+05
+
+Run the layout query in English and Arabic: same src, different alt in the Hero's Image field
+
+## Slide 14
+
+PART 1C
+
+Your Hero in React, then in the Page builder (25 min)
+
+14
+
+01
+
+Run the layout query for AlUla: read the Hero's componentName, field names and params
+
+02
+
+Create head/src/components/Hero.tsx (next slide); match field and parameter names to YOUR JSON
+
+03
+
+Save; restart npm run dev if the component map doesn't pick it up; check .sitecore/component-map.ts
+
+04
+
+Refresh AlUla in the Page builder: Hero renders, with the image and alt text from 1B
+
+05
+
+Open Jeddah: Hero is no longer greyed out; drag it in and create a datasource (goes to ./Data)
+
+06
+
+Edit the title inline, pick an image, tick Dark Background; check localhost:3000/destinations/jeddah
+
+## Slide 15
+
+PART 1C
+
+head/src/components/Hero.tsx
+
+15
+
+TSX
+
+WHAT TO NOTICE
+
+File name = Component Name (Hero)
+
+Field components make inline editing work in the Page builder
+
+Null-safe: never assume fields exist
+
+Checkbox parameters arrive as '1'
+
+import { Text, RichText, NextImage, Field, ImageField }
+  from '@sitecore-content-sdk/nextjs';
+ 
+type HeroProps = {
+  params: { [key: string]: string };
+  fields?: { Title: Field<string>; Text: Field<string>;
+            Image: ImageField };
+};
+const DARK = 'DarkBackground'; // your param name
+ 
+export const Default = ({ params, fields }: HeroProps) => {
+  if (!fields) return <section className="hero">
+    Hero: choose a datasource</section>;
+  const dark = params?.[DARK] === '1';
+  return (
+    <section className={dark ? 'hero hero--dark' : 'hero'}>
+      <NextImage field={fields.Image} width={1200} height={500} />
+      <Text tag="h1" field={fields.Title} />
+      <RichText field={fields.Text} />
+    </section>
+  );
+};
+
+## Slide 16
+
+PAUSE
+
+15-minute break
+
+16
+
+15
+
+MINUTES
+
+Take a break.
+We resume with languages, workflow, security and SEO, then Lab 2.
+
+## Slide 17
+
+LANGUAGES
+
+Language versions and fallback
+
+17
+
+FALLBACK OFF
+
+FALLBACK ON (AR → EN)
+
+AlUla has English; Arabic was never translated
+
+/ar/destinations/alula shows empty fields
+
+Only shared fields (airport code ULH) appear
+
+The Arabic page has holes
+
+Arabic visitors see the English text
+
+Until a translator adds the Arabic version
+
+Shared fields show as always
+
+No holes, and a clear signal to translate
+
+## Slide 18
+
+LANGUAGE FALLBACK
+
+Three switches must all be on
+
+18
+
+Switch
+Where
+What to set
+The language
+/sitecore/system/Languages → Arabic
+Fallback Language = en
+The site
+Your site settings
+Enable item language fallback (and field fallback if used)
+The field (field fallback only)
+The template field item
+Enable versioned field language fallback
+Item fallback
+—
+A missing Arabic version shows the English version
+Field fallback
+—
+An Arabic version exists, but an empty field shows the English value
+
+## Slide 19
+
+ARABIC CONTENT
+
+Arabic done properly, not mirrored-broken
+
+19
+
+Job
+Where it lives
+Translated text, alt text, Arabic URLs (/ar/…)
+The CMS: Arabic versions of items and media
+UI labels like "Book now"
+The CMS: dictionary items, never hard-coded in React
+lang="ar" dir="rtl", logical CSS, Arabic font, mirrored arrows
+The head (Lab 2, Part 2A)
+Dates, prices and numbers in Arabic format
+The head, using the language from the route
+
+## Slide 20
+
+WORKFLOW
+
+A workflow is states, commands and permissions
+
+20
+
+State
+Who works here
+Commands
+Publishable?
+Draft
+The author edits freely
+Submit → Awaiting approval
+No
+Awaiting approval
+An approver reviews; locked for authors
+Approve → Approved · Reject → Draft
+No
+Approved (Final)
+Nobody edits until a new version
+Edit again → Draft
+Yes: only this version goes to Edge
+
+## Slide 21
+
+WORKFLOW
+
+How you set it up in SitecoreAI
+
+21
+
+Piece
+Where
+What you set
+Workflow
+/sitecore/system/Workflows/<your workflow>
+The workflow item, with its Initial state
+States
+Children of the workflow
+Draft, Awaiting approval, Approved; tick Final on Approved
+Commands
+Children of each state
+Submit, Approve, Reject, each with its Next state
+Default workflow
+Template __Standard Values → Workflow
+New items start in Draft
+Who can do what
+Security (access rights)
+Workflow State Write and Command Execute per role
+
+## Slide 22
+
+MULTISITE
+
+One collection, two sites, shared content
+
+22
+
+Item
+Shared or per site
+Note
+Templates
+Shared
+Both sites use the same templates
+Renderings and components
+Shared
+Hero works on both sites with no new code
+Media in a shared folder
+Shared
+Logos uploaded once
+Page designs and partials
+Per site
+Each site has its own Presentation folder
+Home and pages
+Per site
+Each site has its own tree
+Data items
+Per site, referenceable
+Reference them from the other site (Droplink with a Source)
+Languages, hostname, settings
+Per site
+Each site decides its own
+
+## Slide 23
+
+SECURITY
+
+Two layers: who can get in, and what they can do
+
+23
+
+01
+
+Cloud Portal (organization): Owner, Admin, User; which apps and environments a person can open
+
+02
+
+SitecoreAI app role: User, Advanced User (adds Forms), Admin
+
+03
+
+SitecoreAI security roles: Author, Designer, Developer and the Sitecore Client roles; give rights to roles, never users
+
+04
+
+Access rights on items: inherited down the tree; deny beats allow
+
+05
+
+Verify with the Access Viewer: the effective right and where it comes from
+
+## Slide 24
+
+SECURITY
+
+The built-in roles
+
+24
+
+Role
+What it gives
+Typical person
+Author
+Content tree and basic editing (brings Sitecore Client Authoring + Client Users)
+Content author
+Designer
+Layout details and presentation (brings Sitecore Client Designing)
+Page designer
+Developer
+Full Content Editor, design, authoring, development tools
+Developer
+Sitecore Client Authoring
+Basic item editing commands
+Every author
+Sitecore Client Account Managing
+Users, roles and domains: Access Viewer, Role, User and Domain Manager
+Client lead managing her team
+Sitecore Client Securing
+Maintain users and access rights on items
+Client permissions owner
+Sitecore Client Publishing / Advanced Publishing
+Publish from the editors / plus republish
+Senior editor / release manager
+Sitecore Client Site Managing
+Create, rename and delete sites and collections
+Platform owner
+Sitecore Client Translating · Content Reader
+Translation tools · read-only
+Translator · reviewer
+Sitecore Local Administrators
+Security inside a domain (Client Users + Account Managing + Securing)
+Client security admin
+
+## Slide 25
+
+ACCESS RIGHTS
+
+Every access right on an item
+
+25
+
+Right
+Lets the user
+Needs
+Read
+See the item in the tree and on the website
+—
+Write
+Edit field values
+Read + Field Read/Write
+Rename · Create
+Change the name · create child items
+Read
+Delete
+Delete the item AND its children, even if Delete is denied on them
+Read
+Administer
+Change the item's access rights
+Read and Write
+Inheritance
+Let rights flow from the parent, for this account
+—
+Field Read / Write
+See or edit one field
+—
+Language Read / Write
+See or edit one language version (editors only)
+—
+Show in Insert
+Show a template in Insert Options
+—
+Workflow State Write / Delete · Command Execute
+Edit or delete in a state · run a command such as Approve
+—
+
+## Slide 26
+
+INHERITANCE
+
+How rights combine
+
+26
+
+THE RULES
+
+IN PRACTICE
+
+Rights flow down the tree from parent to children
+
+Set for the item and its descendants separately
+
+Deny Inheritance on an item to stop it, for one account
+
+Deny beats allow; set-on-item beats inherited
+
+Give rights to roles, never to single users
+
+Authors: Write, Create, Rename on pages, data, media
+
+Approvers: Workflow Command Execute on Approve
+
+Always verify in the Access Viewer
+
+## Slide 27
+
+SECURITY
+
+Roles and rights: least privilege
+
+27
+
+Area
+Author
+Approver
+Developer
+Home and pages
+Read, Write, Create
+Read, Write
+All
+Data/Destinations
+Read, Write, Create
+Read, Write
+All
+Media/falcon-mona
+Read, Write, Create (no Delete)
+Read, Write
+All
+Templates/Project/mona
+Read only
+Read only
+All
+
+## Slide 28
+
+SEO
+
+SEO settings: Sitecore stores, the head serves
+
+28
+
+What
+Where in SitecoreAI
+Who serves it
+Meta title and description
+_Seo fields on every page
+The head writes them into <head> (generateMetadata)
+Sitemap
+Site settings
+sitemap.xml served by the head
+robots.txt
+Site settings
+Served by the head
+Redirects
+Site Settings/Redirects: a redirect map
+The head's middleware sends the 301
+Friendly URLs, languages
+Item names, site languages
+/ar/... routes in the head
+Error pages
+Site settings: 404 and 500
+Rendered by the head
+
+## Slide 29
+
+AEO
+
+Be the answer, not just a search result
+
+29
+
+SEARCH ENGINE
+
+AI ANSWER ENGINE
+
+Shows a list of links
+
+The visitor clicks and reads your page
+
+SEO gets you ranked
+
+Reads pages and writes one answer
+
+Cites a source: falcon-air.com
+
+AEO gets you quoted
+
+## Slide 30
+
+AEO
+
+What AEO means for your content model
+
+30
+
+AEO habit
+What developers do
+Answer clearly
+A short, direct summary field per page: who, what, where, price
+Structured data
+Fields the head turns into JSON-LD (FAQ, Organization, Place, Flight)
+Consistent facts
+One source of truth: reference airports and prices, never copy
+Fresh and translated
+Workflow and fallback keep both languages current
+In Sitecore
+Scrunch shows how AI answers describe the brand; Marketing IQ suggests fixes; your workflow approves
+
+## Slide 31
+
+ANALYTICS
+
+Analytics built into SitecoreAI
+
+31
+
+01
+
+Each site gets an analytics identifier in its settings; sites sharing one are reported together
+
+02
+
+The head sends page views and events as visitors browse (the Content SDK does it)
+
+03
+
+Marketers open the analytics dashboards: sites, traffic, personalization, A/B tests, forms, search
+
+04
+
+Page insights in the Page builder show one page or variant
+
+05
+
+No head, no data: academy-dev has no real visitors, so dashboards stay empty
+
+## Slide 32
+
+THE AI LAYER
+
+Marketing IQ and Agentic studio
+
+32
+
+Piece
+What it is
+Marketing IQ
+The shared context agents work from: content, brand rules, customer data, performance
+Agents
+Digital workers for one task: research, drafts, SEO and AEO research, translation
+Flows
+Several agents in stages, with human review checkpoints
+Brand kit
+Brand documents turned into rules every agent follows
+Signals
+AI-generated market insights to act on
+
+## Slide 33
+
+THE AI LAYER
+
+An agentic flow: translate Riyadh into Arabic
+
+33
+
+01
+
+Brief: the author picks Riyadh and runs a flow with the Falcon brand kit
+
+02
+
+Draft: a translation agent writes the Arabic, following the brand rules
+
+03
+
+Human review: a person reads and edits; nothing has changed on the site
+
+04
+
+Workflow: the Arabic version enters your Falcon workflow, Awaiting approval
+
+05
+
+Publish: an approver approves; only then does it go to Experience Edge
+
+## Slide 34
+
+CHECK YOURSELF
+
+Before Lab 2
+
+34
+
+01
+
+Arabic item has no version. Which fallback shows English?
+
+02
+
+Your image shows English alt text on the Arabic page. Why?
+
+03
+
+Where do you set the default workflow for new items?
+
+04
+
+How do you prove an author can't delete templates?
+
+05
+
+Who serves robots.txt and JSON-LD in a headless site?
+
+06
+
+You edited a title but didn't approve it. Which Context ID still shows the old one?
+
+## Slide 35
+
+SESSION 5
+
+Study references
+
+35
+
+Topic
+Where to read (official documentation)
+Language fallback
+https://doc.sitecore.com/sai/en/developers/sitecoreai/language-fallback.html
+Create a Content SDK app locally
+https://doc.sitecore.com/sai/en/developers/content-sdk/create-a-content-sdk-app-locally.html
+Connect your local host to Pages
+https://doc.sitecore.com/sai/en/developers/sitecoreai/environment-editing-hosts-and-rendering-hosts/connect-your-local-host-to-pages.html
+The security roles
+https://doc.sitecore.com/sai/en/developers/sitecoreai/user-security/users-roles-and-domains/the-security-roles.html
+The access rights
+https://doc.sitecore.com/sai/en/developers/sitecoreai/user-security/the-access-rights.html
+Internationalization using next-intl
+https://doc.sitecore.com/sai/en/developers/content-sdk/20/internationalization-using-next-intl.html
+
+## Slide 36
+
+LAB 2 · 60 MINUTES
+
+Lab 2: apply it in SitecoreAI, see it in code
+
+36
+
+PARTS
+
+THE PATTERN
+
+2A (20 min): fallback, then RTL and a dictionary label
+
+2B (15 min): approval workflow, then Preview vs Live
+
+2C (20 min): redirects and SEO fields, then metadata and JSON-LD
+
+2D (5 min): commit and open the pull request
+
+Configure it in SitecoreAI
+
+Prove it with a query
+
+See it in your running head
+
+Keep npm run dev running from Lab 1
+
+## Slide 37
+
+PART 2A
+
+Language fallback, then Arabic in code (20 min)
+
+37
+
+01
+
+Site settings: tick item language fallback (Arabic → English is set on the language item)
+
+02
+
+Create Riyadh in English only; publish in both languages; query it with language: "ar": English values
+
+03
+
+In code: set dir from the locale in the layout that renders <html> (next slide)
+
+04
+
+Dictionary: key BookNow = Book now; Arabic version = احجز الآن
+
+05
+
+Add the button to Hero with useTranslations
+
+06
+
+Open /ar/destinations/alula: right-to-left, Arabic label, Arabic alt text
+
+## Slide 38
+
+PART 2A
+
+RTL and a dictionary label
+
+38
+
+TSX
+
+WHAT TO NOTICE
+
+dir comes from the route's language
+
+No label is hard-coded
+
+Authors translate labels in the dictionary
+
+// the layout that renders <html>
+const dir = locale === 'ar' ? 'rtl' : 'ltr';
+return (
+  <html lang={locale} dir={dir}>
+    ...
+  </html>
+);
+ 
+// Hero.tsx
+import { useTranslations } from 'next-intl';
+const t = useTranslations();   // in the component
+ 
+<a className="btn" href="/offers">
+  {t('BookNow')}
+</a>
+
+## Slide 39
+
+PART 2B
+
+Approval workflow, then Preview vs Live (15 min)
+
+39
+
+01
+
+/sitecore/system/Workflows → insert Falcon workflow mona; Initial state = Draft
+
+02
+
+States Draft, Awaiting approval, Approved (Final); commands Submit, Approve, Reject
+
+03
+
+Hero and Destination __Standard Values → Default workflow = yours
+
+04
+
+Edit the AlUla Hero title and don't approve: localhost shows it (Preview)
+
+05
+
+Switch .env.local to the Live Context ID, restart: the old published title
+
+06
+
+Submit, Approve, publish: Live shows the new title. Switch back to Preview
+
+## Slide 40
+
+PART 2C
+
+Redirects and SEO fields, then metadata and JSON-LD (20 min)
+
+40
+
+01
+
+Site Settings/Redirects → Redirect Map Old URLs: 301 /alula-tours → /destinations/alula; publish
+
+02
+
+Open localhost:3000/alula-tours: the head's middleware redirects you
+
+03
+
+Fill _Seo fields on Home and AlUla in both languages; write AlUla's description as one direct answer
+
+04
+
+In code: read the _Seo fields in generateMetadata (next slide); view source in both languages
+
+05
+
+Add JSON-LD to Hero for answer engines
+
+## Slide 41
+
+PART 2C
+
+Metadata and JSON-LD
+
+41
+
+TSX
+
+WHAT TO NOTICE
+
+Sitecore stores, the head serves
+
+Use your own _Seo field names
+
+Validate JSON-LD later with a structured-data tool
+
+// page file: inside generateMetadata
+const route = page?.layout.sitecore.route;
+return {
+  title: route?.fields?.MetaTitle?.value?.toString()
+         || route?.name,
+  description:
+    route?.fields?.MetaDescription?.value?.toString(),
+};
+ 
+// Hero.tsx, inside <section>
+<script type="application/ld+json"
+  dangerouslySetInnerHTML={{ __html: JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'TouristDestination',
+    name: fields.Title?.value,
+    image: fields.Image?.value?.src }) }} />
+
+## Slide 42
+
+PART 2D
+
+Commit and open the pull request (5 min)
+
+42
+
+01
+
+git status: head/ changes are there, .env.local is NOT
+
+02
+
+git add head → git commit -m "Session 5: head, Hero, RTL, SEO"
+
+03
+
+git push -u origin session-05 → pull request with screenshots: Hero in the Page builder, Arabic page, redirect, Preview vs Live
+
+## Slide 43
+
+RECAP
+
+Five questions
+
+43
+
+01
+
+Why could you drag Hero in the Page builder only after Lab 1?
+
+02
+
+Where did the alt text in your <img> come from?
+
+03
+
+Riyadh has no Arabic version but Arabic shows English. Which setting?
+
+04
+
+Why did your unapproved title disappear with the Live Context ID?
+
+05
+
+Who performed the /alula-tours redirect?
+
+## Slide 44
+
+FOLLOW-UP
+
+Finish before Session 6
+
+44
+
+ONE REPO
+
+TO DO
+
+Finish any part you didn't complete
+
+One repo, one branch: authoring/ + head/
+
+Push to the same session-05 pull request
+
+Optional: cargo site, Access Viewer matrix, an agent
+
+# A) serialization on another branch of THIS repo
+git checkout session-05
+git merge <your-assignment-branch>
+ 
+# B) serialization in a SEPARATE repo: copy
+#   .config/dotnet-tools.json, sitecore.json,
+#   authoring/, .gitignore lines (user.json)
+dotnet tool restore
+dotnet sitecore cloud login
+dotnet sitecore cloud environment connect \
+  --environment-id <id> --allow-write
+ 
+# then add workflow + media includes,
+dotnet sitecore ser pull
+dotnet sitecore ser validate

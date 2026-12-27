@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session 10 · Arcsen Academy</title>
+<meta name="claude:search" content="Interactive slide deck for Arcsen Academy Session 10 on SitecoreAI: bilingual SEO with canonical and hreflang fixes, Edge GraphQL search versus Sitecore Search, the component Definition of Done, migration from Sitecore XP with Pathway, and the graduation project kickoff with ranked-choice project picking and the five-week plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient technical instructor; clear, concrete, no fluff.
+   IDEA: the session deck turned into a working bench: every concept has a control you can press.
+   PICTURE: each slide's main visual is a live model (flows, simulators, explorers) taking the stage.
+   COLOUR and TYPE: Arcsen deck palette: warm paper, ink black panels, one orange accent; Red Hat Display/Text.
+   LAYOUT: top bar with section links, one slide on stage, prev/next and progress below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ec,#121212);--card:light-dark(#ffffff,#1c1c1c);--soft:light-dark(#efebe5,#262626);
+--ink:light-dark(#151515,#f1eee9);--mute:light-dark(#5b5853,#b3aea6);--line:light-dark(#dcd6cd,#383532);
+--acc:light-dark(#d9480f,#ff7a3d);--accsoft:light-dark(#fde6d8,#3a2417);--dark:#151515;--darkink:#f4f1ec;
+--ok:light-dark(#2b7a3d,#6fcf86);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+a{color:var(--acc)}code,pre{font-family:"Red Hat Mono",ui-monospace,monospace}code{overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.brand{font:700 15px "Red Hat Display",system-ui,sans-serif;white-space:nowrap}.brand b{color:var(--acc)}
+.secs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin;padding-bottom:2px}
+.secs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.secs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px) 120px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.slide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3.4vw,44px);min-height:min(640px,calc(100vh - 210px));display:flex;flex-direction:column;gap:22px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lab{color:var(--acc);font:700 13px "Red Hat Display",system-ui,sans-serif;letter-spacing:.02em}
+.slide h2{font-size:clamp(28px,4vw,46px)}
+.lead{font-size:18px;color:var(--mute);max-width:70ch;margin:0}
+nav.foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;padding:10px;z-index:5}
+.count{font:600 15px "Red Hat Display",system-ui,sans-serif;min-width:70px;text-align:center}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--dark);color:var(--darkink);text-align:start;padding:10px 12px;font:600 14px "Red Hat Display",system-ui,sans-serif}
+th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.hl td{background:var(--accsoft)}td:first-child{font-weight:600}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col{border-radius:14px;padding:20px;background:var(--soft)}.col.dk{background:var(--dark);color:var(--darkink)}
+.col h3{font-size:14px;color:var(--acc);margin-bottom:10px}.col.dk h3{color:#ff9a66}
+.col ul{margin:0;padding-inline-start:18px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--soft);border-radius:12px;padding:14px 16px 14px 60px;position:relative}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:18px;top:14px;color:var(--acc);font:700 15px "Red Hat Display",system-ui,sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--soft);border-radius:14px;padding:18px}
+.panel.dk{background:var(--dark);color:var(--darkink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.cols,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;background:var(--accsoft);color:var(--acc)}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.node{flex:1 1 120px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:14px;text-align:center;font-weight:600;transition:.25s;color:var(--ink)}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px}
+.node.on{border-color:var(--acc);background:var(--accsoft)}.node.gate{border-style:dashed;border-color:var(--ok)}
+.arrow{align-self:center;padding:0 6px;color:var(--mute);font-size:22px}
+@media(max-width:700px){.arrow{transform:rotate(90deg);width:100%;text-align:center}}
+pre.code{background:var(--dark);color:#e9e5df;border-radius:14px;padding:18px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:0}
+.reveal{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);text-align:start;color:var(--ink);width:100%}
+.reveal .a{display:none;margin-top:8px;color:var(--acc);font-weight:600}.reveal.open .a{display:block}
+.refs a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.refs a b{color:var(--ink);display:block}.refs a span{font-size:13px;overflow-wrap:anywhere}
+.big{font:800 clamp(56px,10vw,120px)/1 "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.cover{background:var(--dark);color:var(--darkink);justify-content:flex-end}
+.cover h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}.cover .lab{color:#ff9a66}
+.cover p{color:#c9c3ba;font-size:19px;max-width:60ch;margin:0}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.mock .mh{background:var(--soft);padding:8px 12px;font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.cmp{padding:12px;border:2px dashed var(--line);border-radius:10px;margin:8px;cursor:pointer;background:var(--card);text-align:start;width:calc(100% - 16px);color:var(--ink)}
+.cmp.on{border-color:var(--acc);border-style:solid;background:var(--accsoft)}
+.meter{height:14px;border-radius:8px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.out{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:16px}
+.out[dir=rtl]{font-family:"Noto Naskh Arabic","Segoe UI",system-ui,sans-serif}
+.sample{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <div class="brand">Arcsen Academy · <b>Session 10</b></div>
+  <div class="secs" id="secs"></div>
+ </div>
+ <div class="prog"><i id="prog"></i></div>
+</header>
+<main id="main"><section class="slide" id="stage" aria-live="polite"></section></main>
+<nav class="foot"><button class="btn" id="prev">← Previous</button><span class="count" id="count"></span><button class="btn pri" id="next">Next →</button></nav>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const tbl=(rows,hl=-1)=>`<div class="scroll"><table class="stack"><thead><tr>${rows[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r,i)=>`<tr data-i="${i}" class="${i===hl?'hl':''}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const cols=(l,li,r,ri)=>`<div class="cols"><div class="col"><h3>${l}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="col dk"><h3>${r}</h3><ul>${ri.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const refs=a=>`<div class="refs">${a.map(([t,u,m])=>`<a href="${u}" target="_blank" rel="noopener"><b>${t}${m?` <span class="chip">${m}</span>`:''}</b><span>${u}</span></a>`).join('')}</div>`;
+const reveals=a=>`<div style="display:grid;gap:10px">${a.map(([q,ans])=>`<button class="reveal"><b>${q}</b><div class="a">${ans}</div></button>`).join('')}</div>`;
+const wireReveals=el=>$$('.reveal',el).forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const codeb=t=>`<div style="position:relative"><button class="btn copy" style="position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px;font-size:13px">Copy</button><pre class="code" style="padding-top:46px" data-code="${encodeURIComponent(t)}">${esc(t)}</pre></div>`;
+const checklist=a=>`<div style="display:grid;gap:8px">${a.map(x=>`<label class="panel row" style="cursor:pointer;flex-wrap:nowrap;padding:12px 14px;align-items:flex-start"><input type="checkbox" style="width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--acc)"><span>${x}</span></label>`).join('')}</div>`;
+const S=[];const add=(sec,lab,title,body,notes,init)=>S.push({sec,lab,title,body,notes:notes||'',init});
+const agenda=(a,note)=>[()=>`<div style="display:flex;height:46px;border-radius:10px;overflow:hidden">${a.map((x,i)=>`<button title="${x[1]}" data-i="${i}" class="seg" style="flex:${x[2]};border:0;border-inline-end:2px solid var(--card);background:${x[1]==='Break'?'var(--line)':x[1].startsWith('Lab')?'var(--acc)':'var(--ink)'};color:${x[1].startsWith('Lab')?'#fff':'var(--bg)'};font-size:12px;font-weight:600">${x[2]>=15?x[2]+'′':''}</button>`).join('')}</div>`+tbl([['Starts','Topic','Minutes'],...a.map(x=>[x[0],x[1],x[2]])]),note,el=>$$('.seg',el).forEach(b=>b.onclick=()=>{$$('tr',el).forEach(t=>t.classList.toggle('hl',t.dataset.i===b.dataset.i))})];
+const goals=g=>[()=>`<p class="lead">Tick each goal when you can do it.</p>${checklist(g.map((x,i)=>`<b style="color:var(--acc)">Goal ${i+1}.</b> ${x}`))}`,`Read the goals, and come back to them at the recap.`];
+const brk=(sec,msg)=>add(sec,'PAUSE','15-minute break',()=>`<div class="big" id="clk" style="font-size:clamp(80px,16vw,180px)">15:00</div><div class="row"><button class="btn pri" id="cs">Start</button><button class="btn" id="cr">Reset</button></div><p class="lead">${msg}</p>`,'',
+el=>{let left=900,t=null;const r=()=>$('#clk',el).textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+$('#cs',el).onclick=()=>{if(t){clearInterval(t);t=null;$('#cs',el).textContent='Start'}else{t=setInterval(()=>{if(!$('#clk',el)){clearInterval(t);t=null;return}left=Math.max(0,left-1);r();if(!left){clearInterval(t);t=null}},1000);$('#cs',el).textContent='Pause'}};$('#cr',el).onclick=()=>{left=900;r()};r()});
+const wireCopy=el=>$$('.copy',el).forEach(b=>b.onclick=()=>{const t=decodeURIComponent(b.nextElementSibling.dataset.code);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}});
+const pick=(el,box,list,render,i0=0)=>{$(box,el).innerHTML=list.map((x,i)=>`<button class="cmp" data-i="${i}" style="width:100%;margin:4px 0">${x[0]}${x[1]?` <span class="chip">${x[1]}</span>`:''}</button>`).join('');const show=i=>{$$(box+' .cmp',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i));render(i)};$$(box+' .cmp',el).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(i0)};
+const flowNodes=(el,box,det,P,gates=[])=>{let s=0;const r=()=>{$(box,el).innerHTML=P.map((p,i)=>`${i?'<span class="arrow">→</span>':''}<button class="node ${i===s?'on':''} ${gates.includes(i)?'gate':''}" data-i="${i}" style="cursor:pointer">${p[0]}${p[2]?`<small>${p[2]}</small>`:''}</button>`).join('');$(det,el).innerHTML=P[s][1];$$(box+' .node',el).forEach(b=>b.onclick=()=>{s=+b.dataset.i;r()})};r()};
+/* ================= SESSION 10 ================= */
+add('Start','','',()=>`<div class="lab">ARCSEN ACADEMY FOR SITECORE · SESSION 10 · SATURDAY 19 DECEMBER</div><h1>Session 10 · Findable, done, and the graduation project</h1><p>We make the site findable in two languages, agree what "done" means, look at migration from XP, and then start the graduation project: teams, industries and briefs.</p><div class="row"><span class="chip">Use ← → or the buttons</span></div>`);
+add('Start','SESSION 10','The three-hour plan',...agenda([['00:00','Recap of Session 9',5],['00:05','SEO in two languages',20],['00:25','Search: two roads, one demo',25],['00:50','The Definition of Done',15],['01:05','Break',15],['01:20','Migration from Sitecore XP',20],['01:40','Graduation project: the five briefs',15],['01:55','Picking your project',15],['02:10','Baseline, scoring and the five weeks',20],['02:30','Team time: the first 48 hours',20],['02:50','Close',10]]));
+add('Start','LEARNING GOALS','What you will be able to do',...goals(["Make a page findable in English and Arabic: hreflang, canonical, sitemap, robots, a bilingual 404.","Choose between Edge GraphQL search and Sitecore Search, and query Edge for a listing.","Check any component against the 10-point Definition of Done.","Explain how an XP site moves to SitecoreAI and what doesn't move.","Start the graduation project with your team, your industry and your first-week plan."]));
+add('Start','RECAP','Where we left off',()=>reveals([['Deny Write through one role, allow through another. Result?','Deny wins.'],['Why can\'t you test roles as an Admin?','Admins bypass all access rights.'],['The returning-visitor variant never shows in npm run dev. Bug?','No: page view events are off in development; use a production build.'],['Arabic never personalizes. First check?','The Arabic language needs an analytics identifier.'],['Why write the justification test before starting an A/B test?','So the result leads to a decision, and you know the test can reach a result in time.']]),'',wireReveals);
+
+add('SEO','TWO LANGUAGES, ONE SITE','What search engines need from a bilingual site',()=>`<p class="lead">Click an item. Green means the starter already does it.</p><div class="grid2"><div class="mock"><div class="mh">SEO checklist · falcon-mona</div><div style="padding:8px" id="se"></div></div><div class="panel" id="sed" style="font-size:17px"></div></div>`,'',
+el=>{const S=[['<html lang dir>','starter','Session 5: Arabic pages render with lang="ar-EG" dir="rtl". Search engines and screen readers rely on it.'],['Title and description','_Seo fields','Your _Seo base template (Meta Title, Meta Description), filled in both languages. The page route reads them in generateMetadata.'],['Canonical URL','you fix it','The page route sets alternates.canonical, but from the path only: the Arabic page points to the English URL. Next slide.'],['hreflang EN ↔ AR + x-default','you add it','Tells Google the English and Arabic pages are the same page in two languages, so each searcher gets the right one. Next slide.'],['sitemap.xml','starter','/sitemap.xml is rewritten to /api/sitemap, generated from Edge. Check it lists both languages.'],['robots.txt','starter','/robots.txt from /api/robots: rules from SitecoreAI plus the starter\'s list of allowed crawlers, AI crawlers included. Never block the whole site by mistake.'],['404 in both languages','starter + content','The starter\'s not-found.tsx asks Edge for the site\'s 404 page in the visitor\'s language. Set the 404 page in the site settings and translate it, or Arabic visitors get the plain fallback.'],['Consent (PDPL)','you add it','In KSA and the UAE, forms and analytics cookies need consent and a privacy notice. Personalization uses cookies.']];
+pick(el,'#se',S.map(s=>[s[0],s[1]]),i=>$('#sed',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${S[i][0]}</h3><p style="margin:0">${S[i][2]}</p>`)});
+add('SEO','HREFLANG','Fix the canonical, add the language alternates',()=>`<div class="grid2"><div>${codeb(`// src/app/[site]/[locale]/[[...path]]/page.tsx · generateMetadata
+// routing is already imported at the top of this file
+const pathSegment = path?.length ? \`/\${path.join("/")}\` : "";
+const urlFor = (l: string) =>
+  \`\${baseUrl}\${l === routing.defaultLocale ? "" : \`/\${l}\`}\${pathSegment}\`;
+
+const canonicalUrl = urlFor(locale);           // was: always the English URL
+const languages = Object.fromEntries(
+  routing.locales.map((l) => [l, urlFor(l)])
+);
+
+// in the returned object, replace the alternates block:
+alternates: {
+  canonical: canonicalUrl,
+  languages: { ...languages, "x-default": urlFor(routing.defaultLocale) },
+},`)}</div><div>${codeb(`<!-- view-source on /ar-EG/destinations/alula -->
+<link rel="canonical" href="https://falcon.example/ar-EG/destinations/alula">
+<link rel="alternate" hreflang="en" href="https://falcon.example/destinations/alula">
+<link rel="alternate" hreflang="ar-EG" href="https://falcon.example/ar-EG/destinations/alula">
+<link rel="alternate" hreflang="x-default" href="https://falcon.example/destinations/alula">`)}<div class="panel" style="margin-top:12px"><span class="chip">The bug we just fixed</span><p style="margin:8px 0 0">The starter builds the canonical from the path only, so every Arabic page told Google "my real URL is the English one", and Arabic pages could drop out of search.</p></div><div class="panel" style="margin-top:12px"><span class="chip">Rules</span><ul style="margin:8px 0 0;padding-inline-start:18px;display:grid;gap:6px"><li>Both pages list each other</li><li>Each language's canonical points to itself</li><li>Only list languages the page really has</li></ul></div></div></div>`);
+add('SEO','CONSENT','Personal data in KSA and the UAE',()=>`${cols('What needs consent',['Analytics and personalization cookies (the starter\'s CdpPageView has a disabled() hook waiting for your consent check)','Form fields with personal data (name, email, phone)','Sending form data to a CRM through a webhook'],'What you build',['A cookie banner with accept and reject, in both languages','A consent checkbox on every form, not pre-ticked','A privacy page; no personal data stored in the CMS'])}<p class="sample" style="margin:12px 0 0">Saudi Arabia's PDPL and the UAE's PDPL apply to personal data. This is general guidance for the course, not legal advice: client projects follow the client's legal team.</p>`);
+
+add('Search','TWO ROADS','Edge GraphQL search or Sitecore Search?',()=>`${tbl([['','Edge GraphQL search','Sitecore Search'],['What it is','The search query on Experience Edge: filters on fields','A separate search product with its own index'],['Good for','Listings and filters: offers by destination, items of one template','Site search: relevance, typos, synonyms, facets, analytics'],['Full-text relevance','No: built for filtering, not ranking','Yes'],['Cost and setup','Included; query from the head','A separate product and licence'],['In your project','Page 2 listing with one filter','Mention it in the pitch for a real client']])}<div class="panel" style="margin-top:12px"><span class="chip">Watch out</span> The Delivery and Preview endpoints behave differently for search operators. Always test your search on <b>Delivery</b>.</div>`);
+add('Search','DEMO','A listing with a keyword and a filter',()=>`<div class="grid2"><div>${codeb(`query OffersSearch($q: String!, $lang: String!, $dest: String!) {
+  search(
+    where: {
+      AND: [
+        { name: "_templates", value: "<offer template id>", operator: CONTAINS }
+        { name: "_language", value: $lang }
+        { name: "Title", value: $q, operator: CONTAINS }
+        { name: "Destination", value: $dest, operator: CONTAINS }
+      ]
+    }
+    first: 10
+  ) {
+    total
+    pageInfo { hasNext endCursor }
+    results {
+      name
+      url { path }
+      title: field(name: "Title") { value }
+    }
+  }
+}`)}</div><div>${checklist(["Run it in the <b>Delivery</b> IDE with <code>{\"q\":\"winter\",\"lang\":\"en\",\"dest\":\"<AlUla item id>\"}</code>","Change <code>lang</code> to <code>ar-EG</code> and <code>q</code> to an Arabic word","Remove the Destination line: the filter is gone","IDs without braces, as in the docs: <code>110D559FDEA542EA9C1C8A5DF7E70EF9</code>. Zero results? Check the field name spelling and that the items are published"])}<div class="panel" style="margin-top:12px"><span class="chip">In the head</span><p style="margin:8px 0 0">A search page reads <code>q</code> from the URL, runs this query on the server, and renders cards. Use <code>first</code> and <code>after</code> for paging.</p></div></div></div>`);
+
+add('Done','DEFINITION OF DONE','The quality bar for every component',()=>`<p class="lead">Score one of your components honestly. Tick only what you could prove to a reviewer.</p><div class="grid2"><div id="dod"></div><div class="panel"><div class="big" id="dods" style="font-size:clamp(64px,10vw,110px)">0/10</div><div class="meter" style="margin:12px 0"><i id="dodm" style="width:0"></i></div><p id="dodt" style="margin:0;font-size:17px"></p><p class="sample" style="margin:12px 0 0">From Monday, every pull request in your team is reviewed against these ten lines.</p></div></div>`,'',
+el=>{const D=[['Typed','strict TypeScript, typed props, no any'],['Empty-safe','no datasource or empty fields: nothing breaks'],['Editable','inline-editable in the Page builder, not greyed out'],['No hard-coded text','labels from the dictionary'],['RTL-safe','logical CSS; checked on /ar-EG'],['Accessible','semantic HTML, alt from the field, visible focus, contrast'],['Fast','images sized, no layout shift, little client JavaScript'],['States','empty, loading and error states designed'],['Clean','lint, types, build green'],['Explained','the pull request says what and why, with EN and AR screenshots']];
+$('#dod',el).innerHTML=checklist(D.map((d,i)=>`<b>${i+1}. ${d[0]}</b> <span style="color:var(--mute)">${d[1]}</span>`));
+const u=()=>{const n=$$('#dod input',el).filter(x=>x.checked).length;$('#dods',el).textContent=n+'/10';$('#dodm',el).style.width=n*10+'%';$('#dodt',el).textContent=n===10?'Ready for review.':n>=7?'Close: fix the gaps before asking for a review.':'Not done yet.'};$$('#dod input',el).forEach(x=>x.onchange=u);u()});
+add('Done','WHY IT MATTERS','The Definition of Done is in your score',()=>`${tbl([['Rubric line','Points','Done lines it rewards'],['Components and content model','20','Editable, empty-safe, typed, no hard-coded text'],['Engineering and quality','10','Clean, explained; Lighthouse 80+ (fast, accessible)'],['Design and user experience','10','RTL-safe, accessible, states'],['Baseline complete','15','Everything works in both languages']])}<p class="sample" style="margin:12px 0 0">The Quality clinic on Saturday 26 December goes deeper: tests, Lighthouse and RTL.</p>`);
+
+brk('Break','We resume with migration from Sitecore XP.');
+
+add('Migration','WHY MIGRATE','From Sitecore XP to SitecoreAI',()=>`${cols('A typical XP site today',['Servers to patch and upgrade','MVC renderings, .NET on the delivery side','xDB for analytics and personalization','Big upgrade projects every few years'],'On SitecoreAI',['SaaS: no upgrades, no servers','A headless head: Next.js, React components','Personalization and analytics built in','Content on Edge, deploys from Git'])}<p class="sample" style="margin:12px 0 0">Most of Arcsen's first SitecoreAI projects will be migrations. Knowing what moves and what is rebuilt is how you size them.</p>`);
+add('Migration','PARITY MAP','What replaces what',()=>`<p class="lead">Click an XP feature.</p><div class="grid2"><div class="mock"><div class="mh">Sitecore XP</div><div style="padding:8px" id="pm"></div></div><div class="panel" id="pmd" style="font-size:17px"></div></div>`,'',
+el=>{const M=[['Content items and media','moves','Content moves with SitecoreAI Pathway; media with the XM to XM Cloud migration tool. Templates are recreated in SitecoreAI.'],['MVC renderings','rebuilt','Rebuilt as React components in the head. Plan most of the effort here.'],['Page layouts','rebuilt','Become page designs and partial designs. Pathway doesn\'t migrate them.'],['xDB personalization rules','rebuilt','Recreated as page variants and audiences in the Page builder.'],['xDB analytics data','stays behind','Not migrated. Start fresh analytics with an analytics identifier.'],['EXM email','replaced','Not migrated. Email moves to a separate product, such as Sitecore Send.'],['Sitecore Forms','rebuilt','Recreated in SitecoreAI Forms, with webhooks to the CRM.'],['Custom pipelines and event handlers','replaced','Logic moves outside the CMS: webhooks call external services.'],['Solr site search','replaced','Sitecore Search, or Edge GraphQL search for listings.']];
+pick(el,'#pm',M.map(m=>[m[0],m[1]]),i=>$('#pmd',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${M[i][0]}</h3><p style="margin:0">${M[i][2]}</p>`)});
+add('Migration','THE FACTORY','How a migration runs',()=>`<p class="lead">Click a stage.</p><div class="flow" id="mf"></div><div class="panel" id="mfd" style="font-size:17px;margin-top:12px"></div>`,'',
+el=>flowNodes(el,'#mf','#mfd',[['Assess','Inventory the XP site: templates, renderings, customizations, integrations, xDB use. Score the effort per area.','2–4 weeks'],['Design','Target content model and components in SitecoreAI. Pathway assumes the target structure already exists.','model first'],['Build','React components, page designs, the head, webhooks. Most of the effort.','the bulk'],['Migrate','SitecoreAI Pathway: extract, map with AI help, migrate, validate. Media with the migration tool.','Pathway'],['Cut over','Redirect map from old URLs, content freeze, DNS switch, a rollback plan, then hypercare.','go live']]));
+
+
+add('Graduation','THE PROJECT','Five teams, five industries, one baseline',()=>`<div class="grid2"><div class="panel dk"><h3 style="font-size:22px;margin-bottom:8px;color:#ff9a66">The brief</h3><p style="margin:0">Each team builds a <b>10-page, two-language website</b> for one real industry on SitecoreAI with a Next.js head, in 5 weeks, and presents it to a guest panel as if to a client.</p><p style="margin:12px 0 0">Start: Sunday 20 December · Code freeze: Friday 22 January, 18:00 · Final demo: Saturday 23 January</p></div>${tbl([['#','Page type'],['1','Home'],['2','Main listing / finder'],['3','Main detail page'],['4','Second listing'],['5','Second detail page'],['6','Conversion page'],['7','Content hub'],['8','Article detail'],['9','About / locations'],['10','FAQ and help']])}</div>`);
+add('Graduation','THE FIVE BRIEFS','Five projects, same baseline: which one do you want?',()=>`${tbl([['Project','The site\'s job','Signature challenge','Watch out for'],['<b>Healthcare</b> · private hospital network','Find a doctor, book an appointment','Weekly clinic schedule on the doctor profile, Arabic day names; Book opens with the doctor selected','The doctor finder: 4 filters and pagination'],['<b>Real estate</b> · property developer','Register interest, book a site visit','Monthly instalment calculator for each payment plan','Unit search filters number ranges (budget, area)'],['<b>Banking</b> · retail bank','Pick a product, apply or request a call back','Loan calculator from rates authors manage; legal disclaimer on product pages','Calculator maths and the disclaimer on every product page'],['<b>Tourism</b> · tour operator in Egypt','Turn browsing into a quote request','Day-by-day itinerary and the current season\'s price','Season dates and prices that authors manage'],['<b>Higher education</b> · private university','Applications and open-day sign-ups','Study plan by year from Course items, fees and scholarships box','Two content trees: programs and courses']])}<p class="sample" style="margin:12px 0 0">Every team: 10 pages in English and Arabic, 4 personalization rules, roles and workflow, search, a lead form, 3 webhooks, AI content with review. Difficulty is balanced: each brief is hard somewhere.</p>`);
+add('Graduation','PICKING YOUR PROJECT','Rank the five, then a draw only for ties',()=>`<div class="grid2"><div>${steps(["3 minutes: your team discusses the five briefs","Write your ranking 1 to 5 and hand it in","A unique first choice is yours","Two or more teams want the same project: a draw among only those teams","The others move to their next free choice. Swaps today only, if both teams agree"])}</div><div class="panel"><span class="chip">Instructor: enter the rankings, then Resolve</span><div id="rk" style="display:grid;gap:6px;margin-top:10px"></div><div class="row" style="margin-top:10px"><button class="btn pri" id="rv">Resolve</button><button class="btn" id="rr">Reset</button></div><div id="ro" style="margin-top:10px;display:grid;gap:6px"></div></div></div>`,'',
+el=>{const P=['Healthcare','Real estate','Banking','Tourism','Higher education'];const T=[1,2,3,4,5];const SH=['Health','Property','Bank','Tourism','University'];
+const build=()=>{$('#rk',el).innerHTML=`<div style="display:flex;gap:4px"><span style="width:62px"></span>${['1st','2nd','3rd','4th','5th'].map(h=>`<b style="width:20%;font-size:12px">${h}</b>`).join('')}</div>`+T.map(t=>`<div style="display:flex;gap:4px;align-items:center"><b style="width:62px;font-size:14px">Team ${t}</b>${[0,1,2,3,4].map(k=>`<select data-t="${t}" data-k="${k}" title="Choice ${k+1}" style="font:inherit;font-size:12px;padding:3px;width:20%">${P.map((p,pi)=>`<option value="${pi}" ${pi===k?'selected':''}>${SH[pi]}</option>`).join('')}</select>`).join('')}</div>`).join('');$('#ro',el).innerHTML=''};
+$('#rr',el).onclick=build;
+$('#rv',el).onclick=()=>{const pref={};for(const t of T){const v=$$(`select[data-t="${t}"]`,el).map(s=>+s.value);if(new Set(v).size!==5){$('#ro',el).innerHTML=`<b style="color:var(--acc)">Team ${t}: use each project once in the ranking.</b>`;return}pref[t]=v}
+const got={},taken=new Set(),log=[];let guard=0;
+while(Object.keys(got).length<T.length&&guard++<10){const want={};for(const t of T){if(got[t]!==undefined)continue;const c=pref[t].find(x=>!taken.has(x));(want[c]=want[c]||[]).push(t)}
+for(const p in want){const ts=want[p];const w=ts[Math.floor(Math.random()*ts.length)];got[w]=+p;taken.add(+p);if(ts.length>1)log.push(`${P[p]}: wanted by Teams ${ts.join(' and ')}, draw → Team ${w}`)}}
+$('#ro',el).innerHTML=T.map(t=>`<div class="row" style="justify-content:space-between"><b>Team ${t}</b><span class="chip">${P[got[t]]} · choice ${pref[t].indexOf(got[t])+1}</span></div>`).join('')+`<p class="sample" style="margin:4px 0 0">${log.length?log.join('<br>'):'No ties: every team got its first choice.'}</p>`};
+build()});
+add('Graduation','SAME FOR EVERY TEAM','The baseline',()=>checklist(["10 pages from the shared outline, in English and right-to-left Arabic","Three user types plus a first-time visitor; at least 4 personalization rules","Three roles (Admin, Content editor, Content publisher) and your own approval workflow","Site search on the main listing, and one lead form tracked as a goal","Shared components (card, hero, call-to-action block) reused across pages in every required look","FAQ and help page with FAQ structured data in both languages","Three webhooks to your team's endpoint; the Arabic-check webhook is a bonus","AI-drafted or AI-translated content, reviewed by the publisher, shown live","Your industry's signature challenge, with author-managed data","A footer line saying the brand is fictional and built for training"]));
+add('Graduation','HOW YOU ARE SCORED','100 points, plus up to 5 bonus',()=>`<div id="sc" style="display:grid;gap:10px"></div><div class="panel" style="margin-top:12px"><span class="chip">Individual score</span> Separately, each of you is rated 1–5 on your own contribution: Git history, reviews, your team's who-did-what table and your answers to the panel. It feeds hiring decisions; it never changes the team score.</div>`,'',
+el=>{const W=[['Components and content model',20],['Baseline complete',15],['Engineering and quality',10],['Personalization',10],['Content roles and workflow',10],['Webhooks',10],['Design and user experience',10],['Final demo',10],['AI in the content workflow',5]];
+$('#sc',el).innerHTML=W.map(w=>`<div><div class="row" style="justify-content:space-between"><b>${w[0]}</b><span class="chip">${w[1]}</span></div><div class="meter" style="margin-top:4px"><i style="width:${w[1]*4}%"></i></div></div>`).join('')});
+add('Graduation','THE FIVE WEEKS','Sprints, demos and clinics',()=>`${tbl([['Week','Dates','Focus','Ends with'],['1','20–25 Dec','Plan and set up: roles, workflow, sites, languages, content model <b>including your signature challenge\'s data</b>, designs','Fri 25 Dec: model review'],['2','27 Dec – 2 Jan','Shared components, pages 1–5 in both languages','Sat 2 Jan: demo (Fri 1 Jan is a holiday)'],['3','3–8 Jan','Pages 6–10, search, the lead form. Thu 7 Jan is a holiday','Fri 8 Jan: all 10 pages'],['4','10–15 Jan','Personalization rules, webhooks, AI content, <b>signature challenge</b>','Fri 15 Jan: demo'],['5','17–23 Jan','QA, Lighthouse and RTL checks, Vercel deployment, demo rehearsal','Fri 22 Jan 18:00: code freeze · Sat 23 Jan: final demo']])}<p class="sample" style="margin:12px 0 0">Stand-ups Sunday to Thursday between 20:00 and 20:50 Cairo time, a 10-minute slot per team. Saturday clinics: 26 Dec quality and RTL · 2 Jan personalization (country rules) and search · 9 Jan webhooks and signature challenges · 16 Jan Vercel and demo rehearsal.</p>`);
+add('Graduation','ROLES IN YOUR TEAM','Who owns what',()=>`<p class="lead">Click a role.</p><div class="grid2"><div class="mock"><div class="mh">Team roles</div><div style="padding:8px" id="rl"></div></div><div class="panel" id="rld" style="font-size:17px"></div></div><p class="sample" style="margin:12px 0 0">Everyone commits code and presents. A role means you own the result, not that you do it alone.</p>`,'',
+el=>{const R=[['Tech lead','Architecture decisions, pull request reviews, the demo script.'],['Content architect','Templates, standard values, insert options, the content tree, roles and workflow.'],['Front-end lead','Components, variants, RTL, accessibility, Lighthouse.'],['Integration lead','The webhook endpoint, search, the form goal.'],['DevOps and quality lead','Repository, CI, serialization, deployment, the quality-bar checks.'],['Content and localization lead','Teams of 6: Arabic content, translations, AI drafting with review.']];
+pick(el,'#rl',R.map(r=>[r[0]]),i=>$('#rld',el).innerHTML=`<h3 style="font-size:22px;margin-bottom:8px">${R[i][0]}</h3><p style="margin:0">${R[i][1]}</p>`)});
+add('Graduation','THE FIRST 48 HOURS','Before Monday evening',()=>checklist(["Read your team brief together; write down every question for Sunday's stand-up","Clone your team repository; run the head locally; open your team's site in the Page builder","Invent your brand name and write one line about it","Agree roles and write them in <code>docs/team.md</code>","Draft the content model: templates, fields, where items live (<code>docs/content-model.md</code>)","List your pages and which shared component look each one uses (<code>docs/sitemap.md</code>)","Set up Admin, Content editor and Content publisher roles and your workflow"]));
+
+add('Close','RECAP','Five questions',()=>reveals([['Arabic pages never appear in Google. What two things do you check in view-source?','The canonical points to the Arabic URL itself, and hreflang alternates link both languages with x-default.'],['A client wants typo-tolerant site search with facets and analytics. Edge search or Sitecore Search?','Sitecore Search. Edge search is for filtering.'],['Name three Definition of Done lines a reviewer can check in two minutes.','Empty-safe, RTL on /ar-EG, no hard-coded text (any three).'],['What does SitecoreAI Pathway not migrate?','Page and partial designs, xDB data, email marketing content and personalization.'],['Two teams rank the same project first. What happens?','A draw between only those two teams; the other moves to its next free choice.']]),'',wireReveals);
+add('Close','GOOD LUCK','The project starts tomorrow',()=>`<div class="panel dk" style="text-align:center;padding:40px"><div class="big" style="font-size:clamp(48px,8vw,90px)">20 Dec → 23 Jan</div><p style="margin:16px 0 0;font-size:19px">Five sprints, one panel. Build it like a client is watching, because on 23 January one is.</p></div>`);
+add('Close','SESSION 10','Study references',()=>refs([['The Experience Edge schema (search)','https://doc.sitecore.com/sai/en/developers/sitecoreai/experience-edge/experience-edge-apis/the-experience-edge-schema.html'],['Migrate a site to SitecoreAI (Pathway)','https://doc.sitecore.com/sai/en/developers/sitecoreai/migrate-a-site-to-sitecoreai.html'],['Pathway: site migration readiness check','https://doc.sitecore.com/sai/en/developers/sitecoreai/migrate-a-site-to-sitecoreai/site-migration-readiness-check.html'],['Next.js generateMetadata: alternates','https://nextjs.org/docs/app/api-reference/functions/generate-metadata#alternates'],['Google: localized versions (hreflang)','https://developers.google.com/search/docs/specialty/international/localized-versions']]));
+
+
+/* ---------- engine ---------- */
+let cur=0;
+const secs=[...new Set(S.map(x=>x.sec))];
+$('#secs').innerHTML=secs.map(x=>`<button data-s="${x}">${x}</button>`).join('');
+$$('#secs [data-s]').forEach(b=>b.onclick=()=>go(S.findIndex(x=>x.sec===b.dataset.s)));
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur],st=$('#stage');
+ st.className='slide'+(cur===0?' cover':'');st.innerHTML=(s.lab&&cur?`<div class="lab">${s.lab}</div>`:'')+(s.title?`<h2>${s.title}</h2>`:'')+s.body();
+ try{s.init&&s.init(st)}catch(e){console.error(e)}
+ wireCopy(st);
+ $('#count').textContent=(cur+1)+' / '+S.length;$('#prog').style.width=((cur+1)/S.length*100)+'%';
+ $('#prev').disabled=cur===0;$('#next').disabled=cur===S.length-1;
+ $$('#secs [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s.sec));
+ const h='s'+(cur+1);if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);window.scrollTo({top:0})};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?+m[1]-1:0};
+window.addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)go(i)});
+go(fromHash());
+}
+</script>
+</body>
+</html>

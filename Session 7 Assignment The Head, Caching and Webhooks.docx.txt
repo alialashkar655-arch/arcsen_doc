@@ -1,0 +1,477 @@
+# Session 7 Assignment: The Head, Caching and Webhooks
+
+Dec 13, 2026 · @Omnia Hassan
+
+Make falcon-mona fast, fresh and connected before Session 9 (Friday 18 December): your own component that holds dynamic placeholders, pages cached with ISR and refreshed on demand, and an authenticated webhook that tells your head to refresh. Plan about 3 hours 45 minutes; Challenge items are optional.
+
+Everything here builds on your Sessions 3–4 and 5–6 assignments and uses only what we covered in Session 7 up to the break (slides 1–19). Agentic studio comes in class.
+
+Replace mona with your own name everywhere.
+
+| Part | What you finish | Level | Time |
+| --- | --- | --- | --- |
+| 1 | Falcon Tabs: a tabs component where every tab is a dynamic placeholder | Core + challenge | 90 min |
+| 2 | ISR and a revalidate route in your head | Core + challenge | 60 min |
+| 3 | A webhook with authorization that calls your revalidate route | Core + challenge | 60 min |
+| 4 | Pull request and submission | Core | 15 min |
+
+## How to read each step
+
+- **Where you work** comes first (Content Editor, Page builder, your code editor or the terminal), then what to click or type.
+
+- **You should see** tells you how to know the step worked. If you don't see it, fix that step before you move on.
+
+- **Research** marks one small thing you look up in the Sitecore or Next.js documentation. Write what you found in one line in your pull request.
+
+## Rules
+
+- Work only on your own items: your site, templates, renderings, webhooks, workflow and authorization item. Never edit shared items or a classmate's.
+
+- Every webhook has a **Rule**. A webhook without one fires for every student in academy-dev.
+
+- Never commit .env.local, .sitecore/user.json or any secret, and never paste a Context ID or secret in a chat, a screenshot or a pull request.
+
+- Webhooks point only to your own webhook.site URL or your own tunnel, with test content.
+
+## Tips
+
+- Start a branch from your last assignment and lab branch
+
+- Saving is not publishing. Approve, then publish in both languages, before you test on Live.
+
+- npm run dev always renders fresh pages. Part 3 needs a production build: npm run build, then npm run start.
+
+- Stuck for more than 20 minutes? Post in the class channel with a screenshot and what you tried.
+
+## Part 1 — Falcon Tabs: a component that holds dynamic placeholders (90 min)
+
+Goal: you build **Falcon Tabs**, a tabs component where every tab is a placeholder. Authors can put several tab sets on one page, and each set keeps its own content.
+
+### The story
+
+On AlUla's page, Falcon Air marketing wants two-tab sets that authors build from existing components:
+
+| Tab set | Tabs | What authors drop in each tab |
+| --- | --- | --- |
+| Fares | Economy · Business · First | Offer Card + Rich Text with the fare rules |
+| Baggage | Cabin bag · Checked bag | Image + Rich Text with sizes and weights |
+
+Each tab is a placeholder. If the names were fixed (tab-1, tab-2), the Offer Card dropped into “Economy” would also appear under “Cabin bag”, because both sets have a “tab 1”. With dynamic placeholders, the Fares set gets falcon-tab-1-1, falcon-tab-2-1, falcon-tab-3-1, and the Baggage set gets falcon-tab-1-2, falcon-tab-2-2. Next week marketing adds a third set (“Lounges: Riyadh · Jeddah”) without a developer.
+
+Think of a building where every floor has “Room 1”. A parcel addressed only to “Room 1” goes to every floor. DynamicPlaceholderId is the floor number.
+
+### How the component is built
+
+- FalconTabs.tsx is a **server component**. It renders one placeholder per tab, with the component map, exactly like Container.tsx.
+
+- TabsShell.tsx is a small **client component**. It receives the panels already rendered and only decides which one is visible. Placeholders can't be rendered in the browser, so this split is required, not a style choice.
+
+- In the Page builder every panel is shown at once, so authors can drop components into each tab without clicking.
+
+- Every panel is in the HTML (hidden ones use hidden), so search engines and visitors without JavaScript still get the content.
+
+### 1.1 Define it in SitecoreAI (25 min)
+
+1. **Content Editor**: find the starter's **Container** rendering (search for *Container* under /sitecore/layout/Renderings).
+
+2. Right-click it → **Scripts** → **Clone Rendering**. Name Falcon Tabs, location /sitecore/layout/Renderings/Project/mona, and choose to **copy** the rendering parameters.
+
+- The copy keeps the base parameters template that adds DynamicPlaceholderId. That is why we clone instead of starting empty.Research: if Clone Rendering is missing, which base template must a parameters template inherit to get DynamicPlaceholderId? One line.
+
+3. Open the new parameters template, add a field TabTitles (Single-Line Text) and save. Create its **__Standard Values** and set TabTitles = Tab 1|Tab 2.
+
+4. On the new rendering set **Component Name** = FalconTabs. Add it to your **Available Renderings** group.
+
+5. Under falcon-mona/Presentation/Placeholder Settings, create three Placeholder Settings items, one per tab position:
+
+| Item name | Placeholder Key | Allowed Controls |
+| --- | --- | --- |
+| Falcon tab 1 mona | falcon-tab-1-{*} | Offer Card, Rich Text, Image, FAQ |
+| Falcon tab 2 mona | falcon-tab-2-{*} | Offer Card, Rich Text, Image, FAQ |
+| Falcon tab 3 mona | falcon-tab-3-{*} | Offer Card, Rich Text, Image, FAQ |
+
+Don't add Falcon Tabs itself to Allowed Controls: tabs inside tabs confuse visitors.
+
+### 1.2 Write the code (35 min)
+
+You create four files and change one:
+
+| File | What it is |
+| --- | --- |
+| src/components/falcon-tabs/falcon-tabs.props.ts | The props type, like the starter's *.props.ts files |
+| src/components/falcon-tabs/FalconTabs.tsx | The Sitecore component (server) |
+| src/lib/ui/TabsShell.tsx | The tab switching (client). Not a Sitecore component, so it lives outside components |
+| src/assets/components/falcon-tabs.css | The styles |
+| src/assets/components/index.css | Add one @import line for the new CSS |
+
+All paths are inside examples/kit-nextjs-skate-park.
+
+**File 1: the props type**
+
+// src/components/falcon-tabs/falcon-tabs.props.ts
+import { ComponentProps } from 'lib/component-props';
+
+export type FalconTabsParams = ComponentProps['params'] & {
+  DynamicPlaceholderId: string;
+  TabTitles?: string;
+};
+
+export type FalconTabsProps = ComponentProps & {
+  params: FalconTabsParams;
+};
+
+**File 2: the Sitecore component.** The file name must equal the Component Name.
+
+// src/components/falcon-tabs/FalconTabs.tsx
+import React, { JSX } from 'react';
+import componentMap from '.sitecore/component-map';
+import { AppPlaceholder } from '@sitecore-content-sdk/nextjs';
+import TabsShell from 'lib/ui/TabsShell';
+import { FalconTabsProps } from './falcon-tabs.props';
+
+const MAX_TABS = 3; // matches the three Placeholder Settings items
+
+export const Default = ({ params, rendering, page }: FalconTabsProps): JSX.Element => {
+  const { DynamicPlaceholderId: id, RenderingIdentifier, TabTitles } = params;
+
+  // "Economy|Business|First" → ["Economy", "Business", "First"]
+  const titles = (TabTitles || 'Tab 1|Tab 2')
+    .split('|')
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, MAX_TABS);
+
+  // One placeholder per tab. ${id} makes every copy of Falcon Tabs unique.
+  const panels = titles.map((_, i) => (
+    <AppPlaceholder
+      key={i}
+      name={`falcon-tab-${i + 1}-${id}`}
+      rendering={rendering}
+      page={page}
+      componentMap={componentMap}
+    />
+  ));
+
+  return (
+    <TabsShell
+      id={RenderingIdentifier || `falcon-tabs-${id}`}
+      titles={titles}
+      panels={panels}
+      showAll={page.mode.isEditing}
+    />
+  );
+};
+
+**File 3: the tab switching**
+
+// src/lib/ui/TabsShell.tsx
+'use client';
+import { ReactNode, useState, KeyboardEvent } from 'react';
+
+type TabsShellProps = {
+  id: string;
+  titles: string[];
+  panels: ReactNode[];
+  showAll?: boolean; // true in the Page builder: every panel visible
+};
+
+export default function TabsShell({ id, titles, panels, showAll = false }: TabsShellProps) {
+  const [active, setActive] = useState(0);
+
+  // Arrow keys move between tabs. In Arabic (rtl) the arrows are reversed.
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    const forward = (e.key === 'ArrowRight') !== rtl;
+    const next = (active + (forward ? 1 : -1) + titles.length) % titles.length;
+    setActive(next);
+    document.getElementById(`${id}-tab-${next}`)?.focus();
+  };
+
+  return (
+    <section className="falcon-tabs">
+      <div role="tablist" className="falcon-tabs__list" onKeyDown={onKeyDown}>
+        {titles.map((title, i) => (
+          <button
+            key={i}
+            id={`${id}-tab-${i}`}
+            type="button"
+            role="tab"
+            aria-selected={i === active}
+            aria-controls={`${id}-panel-${i}`}
+            tabIndex={i === active ? 0 : -1}
+            className="falcon-tabs__tab"
+            onClick={() => setActive(i)}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+
+      {panels.map((panel, i) => (
+        <div
+          key={i}
+          id={`${id}-panel-${i}`}
+          role="tabpanel"
+          aria-labelledby={`${id}-tab-${i}`}
+          hidden={!showAll && i !== active}
+          className="falcon-tabs__panel"
+        >
+          {showAll && <p className="falcon-tabs__edit-label">{titles[i]}</p>}
+          {panel}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+**File 4: the styles.** Logical properties only (block, inline), so the tabs sit on the right in Arabic by themselves.
+
+/* src/assets/components/falcon-tabs.css */
+.falcon-tabs { margin-block: 40px; }
+.falcon-tabs__list {
+  display: flex;
+  gap: 4px;
+  border-block-end: 2px solid #e2e2e2;
+  overflow-x: auto;
+}
+.falcon-tabs__tab {
+  padding: 12px 20px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  margin-block-end: -2px;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.falcon-tabs__tab[aria-selected='true'] { border-block-end-color: #cf4417; font-weight: 600; }
+.falcon-tabs__tab:focus-visible { outline: 2px solid #cf4417; outline-offset: 2px; }
+.falcon-tabs__panel { padding-block: 24px; }
+.falcon-tabs__edit-label { font-size: 12px; text-transform: uppercase; color: #777; margin-block-end: 8px; }
+
+**Change: the CSS import.** Open src/assets/components/index.css and add this line next to the other imports:
+
+@import './falcon-tabs.css';
+
+Then restart npm run dev, so the component map picks up FalconTabs. If TypeScript says page.mode doesn't exist, open the Page type from @sitecore-content-sdk/nextjs and find the editing flag in your version.
+
+### 1.3 Use it and prove it (30 min)
+
+1. **Page builder** (Local host) → AlUla → drop **Falcon Tabs** twice.
+
+- You should see: each copy shows all its panels with a small label (Tab 1, Tab 2), ready for components.
+
+2. First copy, in the right panel set TabTitles = Economy|Business|First. In each tab: an Offer Card and a Rich Text with fare rules (bag allowance, change fee, seat choice).
+
+3. Second copy: TabTitles = Cabin bag|Checked bag. In each tab: an Image and a Rich Text with sizes and weights.
+
+4. Try to drop a Falcon Tabs into a tab: it isn't offered. Delete a component from “Economy”: “Cabin bag” doesn't change.
+
+5. Submit, approve and publish AlUla in both languages. Run your layout query for AlUla in the **Delivery IDE**.
+
+- You should see: five placeholder keys, falcon-tab-1-1, falcon-tab-2-1, falcon-tab-3-1, falcon-tab-1-2, falcon-tab-2-2, each with only its own components.
+
+6. Open localhost:3000/destinations/alula. Click the tabs, then use Tab and the arrow keys.
+
+- You should see: one panel at a time, the selected tab underlined in orange, a visible focus ring.
+
+7. Open /ar/destinations/alula.
+
+- You should see: the tab list starts on the right, and the left arrow moves forward.
+
+8. View the page source (Ctrl+U) and search for “Checked bag”.
+
+- You should see: the hidden panels' content is in the HTML.
+
+In your pull request: screenshots of both tab sets in English and Arabic, the Page builder showing all panels, and the layout JSON part with the five keys. Answer in 3 sentences: what breaks if the placeholder name has no ${id}; why FalconTabs.tsx can't be a client component; why TabTitles as a parameter is a problem for the Arabic site.
+
+**Challenge**: make the tab titles translatable. Create a template Tab Titles with fields Tab 1, Tab 2, Tab 3, set it as the rendering's Datasource Template (Datasource Location ./Data), read the titles from fields when a datasource is set, and fall back to TabTitles when it isn't.
+
+## Part 2 — ISR and a revalidate route (60 min)
+
+Goal: your pages are pre-built and cached, so they load fast, and they refresh when told to, without a new deploy.
+
+Read first: Session 7, “Rendering strategies”. Open src/app/[site]/[locale]/[[...path]]/page.tsx and find generateStaticParams.
+
+### Why ISR
+
+SSG builds every page once, so a published change never reaches the site until the next deploy. SSR rebuilds the page on every visit, so every visitor waits for Experience Edge. ISR keeps the fast cached page and regenerates it in the background after a time, or when your code says so. For a CMS site that is the right default: fast for visitors, fresh for authors.
+
+### 2.1 See the problem with SSG (10 min)
+
+1. **Terminal** in examples/kit-nextjs-skate-park: npm run build, then npm run start.
+
+- You should see: in the build output, /[site]/[locale]/[[...path]] marked ● (pre-rendered), with some of your pages listed.
+
+2. Open localhost:3000/destinations/alula. Change AlUla's Hero heading in SitecoreAI, approve, publish, refresh.
+
+- You should see: the old heading. A static page doesn't know about publishing.
+
+### 2.2 Add ISR with a timer (15 min)
+
+1. In page.tsx, under the imports, add:
+
+// ISR: serve the cached page, regenerate it in the background
+// at most once every 60 seconds after a request.
+export const revalidate = 60;
+
+2. Stop the server, npm run build, npm run start. Open AlUla. In DevTools → Network → the document request → Response headers, find x-nextjs-cache.
+
+3. Change and publish the heading. Refresh at once, then wait 60 seconds and refresh twice.
+
+- You should see: HIT with the old heading, then STALE (old heading, regeneration starts), then HIT with the new heading.
+
+### 2.3 Revalidate on demand (35 min)
+
+A timer means up to 60 seconds of old content, and work even when nothing changed. Better: refresh exactly when content changes. You build the route now; in Part 3 a webhook calls it.
+
+1. Create src/app/api/revalidate/route.ts:
+
+import { revalidatePath } from 'next/cache';
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function POST(req: NextRequest) {
+  // Only callers that know the secret may refresh the site.
+  if (req.headers.get('x-falcon-secret') !== process.env.FALCON_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  }
+  const body = await req.json().catch(() => ({}));
+  const paths: string[] = Array.isArray(body.paths) ? body.paths : [];
+
+  if (paths.length) {
+    paths.forEach((p) => revalidatePath(p));          // only these pages
+  } else {
+    revalidatePath('/[site]/[locale]/[[...path]]', 'page'); // every CMS page
+  }
+  // Answer fast: each page regenerates on its next visit.
+  return NextResponse.json({ revalidated: true, paths, now: Date.now() });
+}
+
+2. Add FALCON_WEBHOOK_SECRET=<a long random string> to .env.local. Change revalidate = 60 to revalidate = 3600, so the timer can't be what refreshes the page.
+
+3. Build and start. Change and publish AlUla's heading; refresh: old heading.
+
+4. Call your route (PowerShell; curl works too):
+
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/revalidate `
+  -Headers @{ "x-falcon-secret" = "<your secret>" } `
+  -ContentType "application/json" `
+  -Body '{"paths":["/destinations/alula"]}'
+
+5. Refresh AlUla.
+
+- You should see: still the old heading, even though the route answered revalidated: true.
+
+6. **Problem to solve**: the proxy rewrites /destinations/alula to another path before the page route runs. Open src/proxy.ts, find the real route path, and call the route again with the right path for English and Arabic.
+
+- You should see: the new heading after one refresh. Write both paths in your pull request.
+
+- Research: in the Next.js docs for revalidatePath, find the section about rewrites. One line.
+
+7. Call it with a wrong secret: you get 401. Call it with no paths: every CMS page is marked stale.
+
+**Challenge**: try export const dynamic = 'force-dynamic' instead of revalidate, build, and compare the document's waiting time (TTFB) in DevTools with ISR. Write both numbers in your pull request, then remove the line.
+
+## Part 3 — A webhook with authorization that refreshes your site (60 min)
+
+Goal: when content changes, SitecoreAI calls your revalidate route itself, and your route accepts the call only because it carries the right secret.
+
+Read first: Session 7, “Webhooks” (Rule 1 and Rule 2).
+
+### Why webhooks
+
+- **Push, not poll.** Without a webhook, your head must ask Edge again and again “did anything change?”. With one, SitecoreAI tells you the moment it happens: no wasted calls, no delay.
+
+- **Each system does its own job.** SitecoreAI only says what happened. The receiver decides what to do: refresh pages, update a search index, notify a channel, send a lead to a CRM. You can add receivers without touching the CMS.
+
+- **The same pattern everywhere.** Your Contact form, your workflow and publishing all send webhooks the same way, so one receiving service can handle them all.
+
+### Why authentication
+
+Your revalidate route is a public URL. Without a secret:
+
+- **Anyone can call it.** A bot that finds it can trigger thousands of regenerations: each one calls Edge, slows the site and costs money.
+
+- **Anyone can fake an event.** A receiver that creates CRM leads or sends emails would act on invented data.
+
+- **You can't tell real from fake.** With an authorization item, SitecoreAI adds a secret header to every request; your code checks it and rejects the rest with 401. The secret lives in one place in SitecoreAI and in your host's settings, never in the URL or the repo, so you can change it without touching code.
+
+### 3.1 Create the authorization item (10 min)
+
+1. **Content Editor**: go to /sitecore/System/Settings/Webhooks/Authorizations. On the **Folder** tab, in **Options**, choose **API Key**. Name it Falcon mona key.
+
+2. Fill: Key = x-falcon-secret, Value = the same string as FALCON_WEBHOOK_SECRET in your .env.local, Add to = Header. Save.
+
+3. Open /sitecore/system/Webhooks/Falcon mona destination saved (from Lab 1) → **Authorization** → Falcon mona key. Save.
+
+4. Save a destination.
+
+- You should see: on webhook.site, the request headers include x-falcon-secret.
+
+### 3.2 Point the webhook at your head (30 min)
+
+SitecoreAI runs in the cloud and can't reach localhost. A tunnel gives your local server a public HTTPS address for a while.
+
+1. At the top of POST in your revalidate route, add a log line, then build and start:
+
+console.log('[revalidate]', new Date().toISOString(), req.headers.has('x-falcon-secret') ? 'secret sent' : 'no secret');
+
+2. In a second terminal, start a tunnel to port 3000. With cloudflared (Windows: winget install Cloudflare.cloudflared): for mac (brew install cloudflared)
+
+cloudflared tunnel --url http://localhost:3000
+
+Copy the https://…trycloudflare.com address it prints. ngrok works too: ngrok http 3000.
+
+3. Set the webhook's **Url** to https://<your tunnel>/api/revalidate. Save.
+
+4. Change AlUla's Hero heading, approve and publish. Refresh: old heading (revalidate = 3600).
+
+5. Now save any destination, for example Riyadh.
+
+- You should see: [revalidate] … secret sent in the server terminal. Refresh AlUla: the new heading.
+
+6. Clear **Authorization** on the webhook, save, and save Riyadh again.
+
+- You should see: no secret in the terminal and nothing refreshed: your route answered 401. Put the authorization back.
+
+7. When you finish, set the Url back to your webhook.site URL: the tunnel address stops working when you close it.
+
+### 3.3 Why this isn't the production setup (20 min)
+
+Your webhook fires on item:saved, which happens **before** publishing. If a visitor arrives between the save and the publish, the page regenerates with old content and stays cached. In production, the trigger is the **Experience Edge webhook**: it fires after publishing reaches Edge, and the instructors create it for your graduation project. It calls the same route with the same secret header, so your code doesn't change.
+
+**Challenge**: create a second event handler on your destination **pages** under Home (Rule = descendant of falcon-mona/Home/destinations), and change the route to read Item.Path and Item.Language from the body, so it refreshes only that page, for example /falcon-mona/ar/destinations/alula, instead of every page.
+
+## Part 4 — Pull request and submission (15 min)
+
+1. git status: .env.local and .sitecore/user.json must not be listed.
+
+2. Commit FalconTabs.tsx, falcon-tabs.props.ts, TabsShell.tsx, its CSS, revalidate = 3600 and src/app/api/revalidate/route.ts. Push assignment-07, open the pull request, get it reviewed before Session 9.
+
+Your pull request checklist:
+
+- ☐ Screenshots: AlUla with both tab sets in English and Arabic; the Page builder showing all panels; x-nextjs-cache HIT and STALE; webhook.site with the x-falcon-secret header; the terminal showing secret sent and no secret
+
+- ☐ The layout JSON part with the five falcon-tab-… keys
+
+- ☐ The two real route paths from Part 2.3
+
+- ☐ Answers: Part 1 (3 sentences), Part 3.3 (4 sentences), and one line per Research step
+
+- ☐ No secret anywhere in the code, the screenshots or the description
+
+Before Session 9 (Friday 18 December), post the link to your merged pull request in the class channel. Unfinished parts are fine: say which ones and what blocked you.
+
+## Troubleshooting
+
+| Problem | Check |
+| --- | --- |
+| Falcon Tabs is greyed out in the Page builder | File name isn't FalconTabs.tsx, Component Name differs, or npm run dev needs a restart |
+| Both copies show the same children | The placeholder name has no ${id}, or the rendering wasn't cloned so DynamicPlaceholderId is empty |
+| Every component is offered in a tab | Placeholder Key isn't exactly falcon-tab-1-{*} to falcon-tab-3-{*}, or Allowed Controls is empty |
+| Page never changes after publishing | You are in npm run dev, or the item isn't Approved and published in that language |
+| Route answers true but nothing changes | Wrong path: use the path after the proxy rewrite (Part 2.3, step 6) |
+| Route returns 401 | Header name or value doesn't match FALCON_WEBHOOK_SECRET; restart after editing .env.local |
+| No secret header on webhook.site | The authorization item isn't selected on the webhook, or Add to isn't Header |
+| Nothing in the terminal after saving | Tunnel closed or URL changed, the Rule excludes the item, or the webhook isn't Enabled |

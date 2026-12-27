@@ -1,0 +1,38 @@
+Cloud SDK 0.5
+Sitecore Cloud SDK for JavaScript
+Version: 0.5 Copy page
+The open-source Sitecore Cloud SDK lets developers easily integrate capabilities from various Sitecore digital
+experience platform (DXP) products into Content SDK and JSS applications connected to SitecoreAI.
+The Cloud SDK provides a variety of packages available on npm.
+Integrate rich Sitecore DXP capabilities
+The Cloud SDK supports integrating the following Sitecore DXP capabilities:
+Real-time, unified tracking - track site visitors' behavior by capturing events on your site in real time.
+The event with all its data is sent to Sitecore and becomes available in the various Sitecore DXP products
+your organization has access to: SitecoreAI, Sitecore CDP, Sitecore Personalize, and Sitecore Search.
+Tracking capabilities are provided by the Cloud SDK events package.
+Personalization - show personalized content to site visitors. Personalization capabilities are provided
+by the Cloud SDK personalize package.
+Search experiences - build search experiences , such as a search results page or a recommendation
+component, and capture events that occur inside them. Search capabilities are provided by the Cloud SDK
+search package.
+Integrate easily
+Although each Sitecore DXP product has fundamentally different capabilities, the Cloud SDK greatly simplifies
+integrating them into your app: it standardizes integration workflows and creates a consistent, unified
+developer experience. The Cloud SDK makes integration fast, seamless, and predictable.
+Integrate when you're ready
+The Cloud SDK makes it easy to integrate with different Sitecore DXP products at different times.
+Developers 0.5
+12/20/26, 2:46 AM Sitecore Cloud SDK for JavaScript | Sitecore Documentation
+https://doc.sitecore.com/sdk/en/developers/005/cloud-sdk/sitecore-cloud-sdk-for-javascript.html 1/2
+
+Privacy policy Sitecore Trust Center Terms of use
+© Copyright 2026, Sitecore A/S or a Sitecore affiliated company.
+All rights reserved.
+For example, your organization might currently only use SitecoreAI and Sitecore Personalize. In that scenario,
+you'll use the Cloud SDK to integrate with Sitecore Personalize.
+If your organization later decides to start using Sitecore Search as well, your existing Cloud SDK integration will
+continue working: you won't need to learn to use other SDKs or REST APIs. You'll only need to make code
+updates to your existing Cloud SDK code to integrate with Sitecore Search.
+If you have suggestions for improving this article, let us know! Feedback
+12/20/26, 2:46 AM Sitecore Cloud SDK for JavaScript | Sitecore Documentation
+https://doc.sitecore.com/sdk/en/developers/005/cloud-sdk/sitecore-cloud-sdk-for-javascript.html 2/2
